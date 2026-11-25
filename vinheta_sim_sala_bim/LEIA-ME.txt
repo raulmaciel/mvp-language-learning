@@ -1,0 +1,26 @@
+SIM SALA BIM | Vinheta de marca
+
+ENTREGAS
+vinheta_horizontal.mp4: 1920 x 1080, 60 fps, 2 segundos, H.264 + AAC.
+vinheta_vertical.mp4: 1080 x 1920, mesma cadência e áudio.
+assinatura_estatica_*.png: alternativa sem movimento.
+
+PREMIERE
+No Premiere, use Arquivo > Importar e selecione Importar_no_Premiere.xml.
+A sequência contém fundo, SIM, SALA, BIM, símbolo e descritor em faixas
+separadas, além do áudio. Salve o projeto como .prproj após importar.
+Mantenha a pasta midias junto dos arquivos. Se mover a pasta, use Vincular mídia.
+As máscaras estão renderizadas em ProRes 4444 com transparência. É possível
+ajustar cortes, posição e áudio no Premiere; a curva interna de revelação
+é alterada pelo script criar_vinheta.py, não por keyframes nativos.
+XML validado estruturalmente; importação no Premiere não testada nesta sessão.
+Não foi criado nem salvo um projeto nativo .prproj dentro do aplicativo.
+
+DIREÇÃO
+Manual fornecido, páginas 5, 11 e 13: ameixa #261C35, marfim #F5F1EA;
+SIM 0–0,35 s; SALA 0,35–0,70 s; BIM e símbolo 0,70–1,10 s;
+pausa de leitura até 2 s. Sem fade final para permitir corte para o conteúdo.
+Três notas sintetizadas originalmente, com timbre dedilhado suave.
+Logo extraída da imagem do PDF, sem redigitar o lettering. Fundo removido
+e cor uniformizada. O manual identifica essas imagens como conceituais;
+o vetor final da marca não foi fornecido.
