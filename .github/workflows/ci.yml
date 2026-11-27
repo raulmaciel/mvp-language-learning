@@ -1,0 +1,59 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: idiomas_test
+          POSTGRES_USER: idiomas_migrator
+          POSTGRES_PASSWORD: test_migrator_only
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U idiomas_migrator -d idiomas_test"
+          --health-interval 3s --health-timeout 3s --health-retries 15
+    env:
+      DATABASE_MIGRATOR_URL: postgresql://idiomas_migrator:test_migrator_only@127.0.0.1:5432/idiomas_test
+      DATABASE_URL: postgresql://idiomas_migrator:test_migrator_only@127.0.0.1:5432/idiomas_test
+      BETTER_AUTH_URL: http://localhost:3000
+      BETTER_AUTH_SECRET: ci-test-secret-at-least-thirty-two-characters
+      TRUSTED_ORIGINS: http://localhost:3000
+      SMTP_HOST: 127.0.0.1
+      SMTP_PORT: 1025
+      EMAIL_FROM: test@example.com
+      DELETION_LEDGER_MODE: disabled
+      DELETION_LEDGER_HMAC_KEY: ci-test-ledger-key-at-least-thirty-two-characters
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run db:migrate
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm run test:unit
+      - run: npm run test:integration
+      - run: npm run test:security
+      - run: npm run build
+        env:
+          DATABASE_URL: postgresql://idiomas_migrator:test_migrator_only@127.0.0.1:5432/idiomas_test?sslmode=require
+          BETTER_AUTH_URL: https://app.example.test
+          TRUSTED_ORIGINS: https://app.example.test
+          DELETION_LEDGER_MODE: s3
+          DELETION_LEDGER_BUCKET: ci-build-only
+          DELETION_LEDGER_REGION: us-east-1
+      - run: npm audit --audit-level=critical
+      - name: Scan secrets
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: End to end tests
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e
