@@ -1,0 +1,16 @@
+node_modules/
+.npm-cache/
+.playwright-browsers/
+.next/
+next-env.d.ts
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+*.log
+.env*
+!.env.example
+*.tsbuildinfo
+.DS_Store
+Thumbs.db

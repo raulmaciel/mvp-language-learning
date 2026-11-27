@@ -1,0 +1,7 @@
+CREATE ROLE idiomas_app LOGIN PASSWORD 'local_app_only';
+GRANT CONNECT ON DATABASE idiomas TO idiomas_app;
+GRANT USAGE ON SCHEMA public TO idiomas_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE idiomas_migrator IN SCHEMA public
+  GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO idiomas_app;
+ALTER DEFAULT PRIVILEGES FOR ROLE idiomas_migrator IN SCHEMA public
+  GRANT USAGE, SELECT ON SEQUENCES TO idiomas_app;
