@@ -1,0 +1,911 @@
+openapi: 3.1.0
+info:
+  title: API do MVP de aprendizado autodidata de idiomas
+  version: 0.1.0
+  description: >-
+    Contrato planejado, ainda não implementado. Rotas de identidade e sessão em
+    /api/auth são fornecidas por Better Auth e ficam fora deste contrato de domínio.
+servers:
+  - url: /api/v1
+security:
+  - sessionCookie: []
+tags:
+  - name: Perfil
+  - name: Rotina
+  - name: Conteúdo
+  - name: Revisão
+  - name: Prática
+  - name: IA
+  - name: Progresso
+paths:
+  /me/profile:
+    get:
+      tags: [Perfil]
+      summary: Consultar o próprio perfil
+      responses:
+        '200': {description: Perfil, content: {application/json: {schema: {$ref: '#/components/schemas/Profile'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    put:
+      tags: [Perfil]
+      summary: Criar ou substituir o próprio perfil
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/ProfileInput'}}}}
+      responses:
+        '200': {description: Perfil salvo, content: {application/json: {schema: {$ref: '#/components/schemas/Profile'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /me/windows:
+    get:
+      tags: [Rotina]
+      summary: Listar janelas do usuário
+      responses:
+        '200': {description: Janelas, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Window'}}}}}
+    post:
+      tags: [Rotina]
+      summary: Criar janela de disponibilidade
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/WindowInput'}}}}
+      responses:
+        '201': {description: Janela criada, content: {application/json: {schema: {$ref: '#/components/schemas/Window'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /me/windows/{windowId}:
+    parameters:
+      - {$ref: '#/components/parameters/windowId'}
+    patch:
+      tags: [Rotina]
+      summary: Atualizar janela própria
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/WindowInput'}}}}
+      responses:
+        '200': {description: Janela atualizada, content: {application/json: {schema: {$ref: '#/components/schemas/Window'}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Rotina]
+      summary: Excluir janela própria sem apagar sessões históricas
+      responses:
+        '204': {description: Excluída}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /me/suggestions:
+    post:
+      tags: [Rotina]
+      summary: Sugerir atividades sob demanda, sem atribuir agenda
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                windowId: {type: string, format: uuid}
+                durationMinutes: {type: integer, minimum: 1, maximum: 180}
+                capabilities: {$ref: '#/components/schemas/Capabilities'}
+              description: >-
+                Informar windowId ou durationMinutes. Em duração espontânea sem capabilities,
+                aplicar padrão silencioso: sem áudio/fala, com leitura/escrita permitidas.
+      responses:
+        '200': {description: Sugestões ordenadas, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/Suggestion'}}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+  /me/sessions:
+    get:
+      tags: [Prática]
+      summary: Histórico paginado de sessões
+      parameters: [{$ref: '#/components/parameters/cursor'}, {$ref: '#/components/parameters/limit'}]
+      responses:
+        '200': {description: Página de sessões, content: {application/json: {schema: {$ref: '#/components/schemas/SessionPage'}}}}
+    post:
+      tags: [Prática]
+      summary: Iniciar atividade escolhida
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [activityKind, skill, estimatedMinutes]
+              properties:
+                activityKind: {type: string, enum: [reading, listening, speaking, writing, review]}
+                skill: {type: string, enum: [reading, listening, speaking, writing]}
+                estimatedMinutes: {type: integer, minimum: 1, maximum: 180}
+                windowId: {type: string, format: uuid}
+                materialId: {type: string, format: uuid}
+      responses:
+        '201': {description: Sessão ativa, content: {application/json: {schema: {$ref: '#/components/schemas/Session'}}}}
+  /me/sessions/{sessionId}:
+    parameters: [{$ref: '#/components/parameters/sessionId'}]
+    patch:
+      tags: [Prática]
+      summary: Concluir, interromper ou corrigir dados de sessão própria
+      description: Estado active pode ir para interrupted/completed; interrupted pode ser corrigido ou concluído. Uma sessão completed só admite correção sem mudança de estado. actualSeconds é o total acumulado da sessão, substitui o valor anterior e não deve ser somado novamente na retomada.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [state, actualSeconds]
+              properties:
+                state: {type: string, enum: [completed, interrupted]}
+                actualSeconds: {type: integer, minimum: 0, maximum: 10800}
+                comprehension: {type: integer, minimum: 1, maximum: 5}
+                difficulty: {type: integer, minimum: 1, maximum: 5}
+      responses:
+        '200': {description: Sessão atualizada, content: {application/json: {schema: {$ref: '#/components/schemas/Session'}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      tags: [Prática]
+      summary: Excluir sessão própria e retirar sua contribuição do progresso
+      responses:
+        '204': {description: Sessão e relações dependentes excluídas após registrar marcador externo}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /me/sessions/{sessionId}/resume:
+    parameters: [{$ref: '#/components/parameters/sessionId'}]
+    post:
+      tags: [Prática]
+      summary: Retomar a mesma sessão interrompida, preservando tempo já registrado
+      responses:
+        '200': {description: Sessão ativa retomada, content: {application/json: {schema: {$ref: '#/components/schemas/Session'}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /materials:
+    get:
+      tags: [Conteúdo]
+      summary: Buscar catálogo curado e materiais acessíveis
+      parameters:
+        - {name: kind, in: query, schema: {type: string, enum: [short_text, audio, video, external]}}
+        - {name: level, in: query, schema: {type: string, enum: [beginner, elementary, intermediate, advanced]}}
+        - {name: topic, in: query, schema: {type: string, maxLength: 40}}
+        - {name: maxMinutes, in: query, schema: {type: integer, minimum: 1, maximum: 180}}
+        - {$ref: '#/components/parameters/cursor'}
+        - {$ref: '#/components/parameters/limit'}
+      responses:
+        '200': {description: Página de materiais, content: {application/json: {schema: {$ref: '#/components/schemas/MaterialPage'}}}}
+  /lexicon:
+    get:
+      tags: [Conteúdo]
+      summary: Consultar palavras e chunks curados por nível, tema e frequência estimada
+      parameters:
+        - {name: kind, in: query, schema: {type: string, enum: [word, chunk]}}
+        - {name: level, in: query, schema: {type: string, enum: [beginner, elementary, intermediate, advanced]}}
+        - {name: topic, in: query, schema: {type: string, maxLength: 40}}
+        - {name: frequencyBand, in: query, schema: {type: string, enum: [high, medium, other]}}
+        - {$ref: '#/components/parameters/cursor'}
+        - {$ref: '#/components/parameters/limit'}
+      responses:
+        '200': {description: Página de entradas com fonte da frequência, content: {application/json: {schema: {type: object, properties: {items: {type: array, items: {$ref: '#/components/schemas/LexiconEntry'}}, nextCursor: {type: string}}}}}}
+  /me/materials:
+    get:
+      tags: [Conteúdo]
+      summary: Listar apenas registros de material da própria conta
+      description: Paginação por cursor em (createdAt, id) decrescente; filtros e cursor são limitados no servidor.
+      parameters:
+        - {name: status, in: query, schema: {type: string, enum: [planned, in_progress, completed]}}
+        - {$ref: '#/components/parameters/cursor'}
+        - {$ref: '#/components/parameters/limit'}
+      responses:
+        '200': {description: Página de registros próprios, content: {application/json: {schema: {$ref: '#/components/schemas/LearnerMaterialPage'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+    post:
+      tags: [Conteúdo]
+      summary: Registrar material curado ou URL externa sem buscar o conteúdo
+      parameters: [{$ref: '#/components/parameters/idempotencyKey'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                materialId: {type: string, format: uuid}
+                externalUrl: {type: string, format: uri, maxLength: 2048}
+                externalTitle: {type: string, minLength: 1, maxLength: 200}
+                status: {type: string, enum: [planned, in_progress, completed]}
+                comprehension: {type: integer, minimum: 1, maximum: 5}
+                difficulty: {type: integer, minimum: 1, maximum: 5}
+              description: Informar materialId ou externalUrl e externalTitle.
+      responses:
+        '201': {description: Registro criado, content: {application/json: {schema: {$ref: '#/components/schemas/LearnerMaterial'}}}}
+        '200': {description: Pedido repetido com a mesma chave; registro já salvo, content: {application/json: {schema: {$ref: '#/components/schemas/LearnerMaterial'}}}}
+        '400': {$ref: '#/components/responses/BadRequest'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /me/materials/{entryId}:
+    parameters:
+      - {name: entryId, in: path, required: true, schema: {type: string, format: uuid}}
+    patch:
+      tags: [Conteúdo]
+      summary: Marcar estado, interesse, compreensão e dificuldade de material próprio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                status: {type: string, enum: [planned, in_progress, completed]}
+                interest: {type: string, enum: [interesting, neutral, not_interesting]}
+                comprehension: {type: integer, minimum: 1, maximum: 5}
+                difficulty: {type: integer, minimum: 1, maximum: 5}
+      responses:
+        '200': {description: Registro atualizado, content: {application/json: {schema: {$ref: '#/components/schemas/LearnerMaterial'}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+    delete:
+      tags: [Conteúdo]
+      summary: Excluir registro próprio de material e contextos dependentes
+      responses:
+        '204': {description: Registro excluído após registrar marcador externo}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /me/items:
+    get:
+      tags: [Conteúdo]
+      summary: Listar palavras e chunks próprios
+      description: Filtro expression, quando presente, busca correspondência exata após a mesma normalização usada na unicidade; sem filtro, cursor por (createdAt, id) decrescente.
+      parameters:
+        - {name: kind, in: query, schema: {type: string, enum: [word, chunk]}}
+        - {name: expression, in: query, schema: {type: string, minLength: 1, maxLength: 200}}
+        - {$ref: '#/components/parameters/cursor'}
+        - {$ref: '#/components/parameters/limit'}
+      responses:
+        '200': {description: Página de itens, content: {application/json: {schema: {$ref: '#/components/schemas/ItemPage'}}}}
+    post:
+      tags: [Conteúdo]
+      summary: Salvar palavra ou chunk e contexto, reutilizando item próprio equivalente
+      description: Unicidade por usuário, tipo e expressão normalizada. Se já existir, o significado não é sobrescrito e somente o contexto novo é acrescentado. Uma repetição com a mesma chave não duplica item nem contexto.
+      parameters: [{$ref: '#/components/parameters/idempotencyKey'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/ItemInput'}}}}
+      responses:
+        '201': {description: Item salvo, content: {application/json: {schema: {$ref: '#/components/schemas/Item'}}}}
+        '200': {description: Item próprio reutilizado ou pedido repetido, content: {application/json: {schema: {$ref: '#/components/schemas/Item'}}}}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /me/items/{itemId}:
+    parameters:
+      - {name: itemId, in: path, required: true, schema: {type: string, format: uuid}}
+    patch:
+      tags: [Conteúdo]
+      summary: Corrigir item próprio ou marcar conhecido/desconhecido sem alterar agenda de revisão
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/ItemPatch'}}}}
+      responses:
+        '200': {description: Item atualizado, content: {application/json: {schema: {$ref: '#/components/schemas/Item'}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+    delete:
+      tags: [Conteúdo]
+      summary: Excluir item próprio, contextos, listas e revisões dependentes
+      responses:
+        '204': {description: Item excluído após registrar marcador externo}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /me/items/{itemId}/contexts:
+    parameters:
+      - {name: itemId, in: path, required: true, schema: {type: string, format: uuid}}
+    get:
+      tags: [Conteúdo]
+      summary: Listar contextos de um item próprio
+      description: Autorizar posse do item antes da leitura; paginação por (createdAt, id) decrescente.
+      parameters: [{$ref: '#/components/parameters/cursor'}, {$ref: '#/components/parameters/limit'}]
+      responses:
+        '200': {description: Contextos próprios, content: {application/json: {schema: {$ref: '#/components/schemas/ItemContextPage'}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+    post:
+      tags: [Conteúdo]
+      summary: Acrescentar contexto a um item próprio sem criar outro item
+      description: Validar posse do item e de qualquer registro pessoal de material referenciado. Repetir a mesma chave, item e corpo retorna o contexto salvo; chave usada para outro item ou corpo diferente gera conflito.
+      parameters: [{$ref: '#/components/parameters/idempotencyKey'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/ItemContextInput'}}}}
+      responses:
+        '201': {description: Contexto criado, content: {application/json: {schema: {$ref: '#/components/schemas/ItemContext'}}}}
+        '200': {description: Pedido repetido; contexto já salvo, content: {application/json: {schema: {$ref: '#/components/schemas/ItemContext'}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /me/item-lists:
+    get:
+      tags: [Conteúdo]
+      summary: Listar listas pessoais
+      responses:
+        '200': {description: Listas, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/ItemList'}}}}}
+    post:
+      tags: [Conteúdo]
+      summary: Criar lista pessoal
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [name], properties: {name: {type: string, minLength: 1, maxLength: 80}}}}}}
+      responses:
+        '201': {description: Lista criada, content: {application/json: {schema: {$ref: '#/components/schemas/ItemList'}}}}
+  /me/item-lists/{listId}/items:
+    parameters:
+      - {name: listId, in: path, required: true, schema: {type: string, format: uuid}}
+    post:
+      tags: [Conteúdo]
+      summary: Adicionar item próprio à lista própria
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [itemId], properties: {itemId: {type: string, format: uuid}}}}}}
+      responses:
+        '204': {description: Item incluído}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /me/reviews/cards:
+    post:
+      tags: [Revisão]
+      summary: Criar cartão para palavra ou chunk próprio salvo
+      requestBody: {required: true, content: {application/json: {schema: {type: object, required: [itemId], properties: {itemId: {type: string, format: uuid}}}}}}
+      responses:
+        '201': {description: Cartão criado, content: {application/json: {schema: {$ref: '#/components/schemas/ReviewCard'}}}}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /me/reviews/due:
+    get:
+      tags: [Revisão]
+      summary: Listar cartões pendentes ou pedir revisão manual
+      parameters:
+        - {name: manual, in: query, schema: {type: boolean, default: false}}
+        - {$ref: '#/components/parameters/limit'}
+      responses:
+        '200': {description: Cartões, content: {application/json: {schema: {type: array, items: {$ref: '#/components/schemas/ReviewCard'}}}}}
+  /me/reviews/history:
+    get:
+      tags: [Revisão]
+      summary: Consultar eventos de revisão da própria conta
+      description: Ordenar por (reviewedAt, id) decrescente; cardId de outra conta retorna 404 sem revelar existência.
+      parameters:
+        - {name: cardId, in: query, schema: {type: string, format: uuid}}
+        - {$ref: '#/components/parameters/cursor'}
+        - {$ref: '#/components/parameters/limit'}
+      responses:
+        '200': {description: Página de eventos próprios, content: {application/json: {schema: {$ref: '#/components/schemas/ReviewEventPage'}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /me/reviews/{cardId}/answers:
+    parameters: [{$ref: '#/components/parameters/cardId'}]
+    post:
+      tags: [Revisão]
+      summary: Registrar avaliação e próximo vencimento em transação
+      parameters: [{$ref: '#/components/parameters/idempotencyKey'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [rating, manual]
+              properties:
+                rating: {type: string, enum: [again, hard, good, easy]}
+                manual: {type: boolean}
+      responses:
+        '200': {description: Revisão registrada ou resposta idempotente, content: {application/json: {schema: {$ref: '#/components/schemas/ReviewResult'}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /me/writings:
+    get:
+      tags: [Prática]
+      summary: Listar textos próprios
+      parameters: [{$ref: '#/components/parameters/cursor'}, {$ref: '#/components/parameters/limit'}]
+      responses:
+        '200': {description: Página de textos, content: {application/json: {schema: {$ref: '#/components/schemas/WritingPage'}}}}
+    post:
+      tags: [Prática]
+      summary: Criar texto com primeira versão
+      parameters: [{$ref: '#/components/parameters/idempotencyKey'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/WritingInput'}}}}
+      responses:
+        '201': {description: Texto criado, content: {application/json: {schema: {$ref: '#/components/schemas/Writing'}}}}
+        '200': {description: Mesmo pedido repetido; texto já criado, content: {application/json: {schema: {$ref: '#/components/schemas/Writing'}}}}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /me/writings/{writingId}/versions:
+    parameters: [{$ref: '#/components/parameters/writingId'}]
+    post:
+      tags: [Prática]
+      summary: Salvar nova versão sem apagar as anteriores
+      parameters: [{$ref: '#/components/parameters/idempotencyKey'}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/WritingVersionInput'}}}}
+      responses:
+        '201': {description: Versão salva, content: {application/json: {schema: {$ref: '#/components/schemas/WritingVersion'}}}}
+        '200': {description: Mesmo pedido repetido; versão já salva, content: {application/json: {schema: {$ref: '#/components/schemas/WritingVersion'}}}}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /me/writings/{writingId}:
+    parameters: [{$ref: '#/components/parameters/writingId'}]
+    delete:
+      tags: [Prática]
+      summary: Excluir texto próprio e todas as versões
+      responses:
+        '204': {description: Texto excluído após registrar marcador externo}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /me/ai/quota:
+    get:
+      tags: [IA]
+      summary: Consultar saldo diário e disponibilidade da IA
+      responses:
+        '200': {description: Cota e estado atuais, content: {application/json: {schema: {$ref: '#/components/schemas/AIQuota'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+  /me/ai/explanations:
+    post:
+      tags: [IA]
+      summary: Explicar palavra, chunk ou ponto de gramática
+      parameters: [{$ref: '#/components/parameters/idempotencyKey'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [kind, text]
+              properties:
+                kind: {type: string, enum: [word, chunk, grammar]}
+                text: {type: string, minLength: 1, maxLength: 500}
+                context: {type: string, maxLength: 1000}
+      responses:
+        '200': {description: Explicação opcional, content: {application/json: {schema: {$ref: '#/components/schemas/AIExplanation'}}}}
+        '429': {$ref: '#/components/responses/RateLimited'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /me/ai/writing-feedback:
+    post:
+      tags: [IA]
+      summary: Sugerir melhorias sem alterar o texto salvo
+      parameters: [{$ref: '#/components/parameters/idempotencyKey'}]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [writingVersionId]
+              properties:
+                writingVersionId: {type: string, format: uuid}
+      responses:
+        '200': {description: Sugestões, content: {application/json: {schema: {$ref: '#/components/schemas/AIWritingFeedback'}}}}
+        '429': {$ref: '#/components/responses/RateLimited'}
+        '503': {$ref: '#/components/responses/Unavailable'}
+  /me/progress:
+    get:
+      tags: [Progresso]
+      summary: Consultar totais derivados das sessões e revisões
+      parameters:
+        - {name: from, in: query, required: true, schema: {type: string, format: date}}
+        - {name: to, in: query, required: true, schema: {type: string, format: date}}
+      responses:
+        '200': {description: Progresso, content: {application/json: {schema: {$ref: '#/components/schemas/Progress'}}}}
+  /me/goals:
+    get:
+      tags: [Progresso]
+      summary: Consultar metas flexíveis
+      responses:
+        '200': {description: Metas, content: {application/json: {schema: {$ref: '#/components/schemas/Goal'}}}}
+    put:
+      tags: [Progresso]
+      summary: Definir ou alterar metas flexíveis
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/Goal'}}}}
+      responses:
+        '200': {description: Metas atualizadas, content: {application/json: {schema: {$ref: '#/components/schemas/Goal'}}}}
+  /me/account:
+    delete:
+      tags: [Perfil]
+      summary: Excluir conta e dados ativos após reautenticação
+      description: Requer sessão recente ou prova de reautenticação; revoga sessões e registra exclusão para reaplicação após restauração.
+      responses:
+        '204': {description: Marcador confirmado, dados ativos removidos e sessões revogadas}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /me/privacy/export:
+    get:
+      tags: [Perfil]
+      summary: Obter cópia JSON dos próprios dados de conta e estudo
+      description: Requer sessão recente ou reautenticação; resposta privada sem cache, sem senhas, tokens ou segredos.
+      responses:
+        '200': {description: Dados pessoais da conta e estudo, content: {application/json: {schema: {$ref: '#/components/schemas/PersonalDataExport'}}}}
+        '401': {$ref: '#/components/responses/Unauthorized'}
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: better-auth.session_token
+      description: Nome real do cookie depende da configuração segura por ambiente.
+  parameters:
+    windowId: {name: windowId, in: path, required: true, schema: {type: string, format: uuid}}
+    sessionId: {name: sessionId, in: path, required: true, schema: {type: string, format: uuid}}
+    cardId: {name: cardId, in: path, required: true, schema: {type: string, format: uuid}}
+    writingId: {name: writingId, in: path, required: true, schema: {type: string, format: uuid}}
+    cursor: {name: cursor, in: query, schema: {type: string, maxLength: 200}}
+    limit: {name: limit, in: query, schema: {type: integer, minimum: 1, maximum: 50, default: 20}}
+    idempotencyKey: {name: Idempotency-Key, in: header, required: true, schema: {type: string, minLength: 8, maxLength: 128}}
+  responses:
+    BadRequest: {description: Entrada inválida, content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}}
+    Unauthorized: {description: Sessão ausente ou inválida, content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}}
+    NotFound: {description: Recurso inexistente ou não pertencente ao usuário, content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}}
+    Conflict: {description: Estado conflitante ou duplicação, content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}}
+    RateLimited: {description: Cota individual ou orçamento global esgotado; code distingue o motivo e retryAt informa renovação individual quando aplicável, content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}}
+    Unavailable: {description: Provedor externo indisponível; atividade manual continua, content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}}
+  schemas:
+    ApiError:
+      type: object
+      additionalProperties: false
+      required: [code, message, requestId]
+      properties:
+        code: {type: string}
+        message: {type: string}
+        requestId: {type: string}
+        retryAt: {type: string, format: date-time, description: Próxima renovação da cota individual, quando conhecida}
+    Capabilities:
+      type: object
+      additionalProperties: false
+      required: [canListen, canSpeak, canRead, canWrite]
+      properties:
+        canListen: {type: boolean}
+        canSpeak: {type: boolean}
+        canRead: {type: boolean}
+        canWrite: {type: boolean}
+    ProfileInput:
+      type: object
+      additionalProperties: false
+      required: [level, goals, interests, timezone]
+      properties:
+        level: {type: string, enum: [beginner, elementary, intermediate, advanced]}
+        goals: {type: string, minLength: 1, maxLength: 500}
+        interests: {type: array, minItems: 1, maxItems: 12, uniqueItems: true, items: {type: string, maxLength: 40}}
+        contentPreferences: {type: array, maxItems: 8, uniqueItems: true, items: {type: string, enum: [short_text, audio, video]}}
+        priorExperience: {type: string, maxLength: 500}
+        difficultyBySkill: {type: object, additionalProperties: {type: integer, minimum: 1, maximum: 5}}
+        timezone: {type: string, maxLength: 64}
+    Profile:
+      type: object
+      additionalProperties: false
+      required: [supportLanguage, targetLanguage, level, goals, interests, timezone]
+      properties:
+        supportLanguage: {type: string, const: pt}
+        targetLanguage: {type: string, const: en}
+        level: {type: string, enum: [beginner, elementary, intermediate, advanced]}
+        goals: {type: string, minLength: 1, maxLength: 500}
+        interests: {type: array, minItems: 1, maxItems: 12, uniqueItems: true, items: {type: string, maxLength: 40}}
+        contentPreferences: {type: array, maxItems: 8, uniqueItems: true, items: {type: string, enum: [short_text, audio, video]}}
+        priorExperience: {type: string, maxLength: 500}
+        difficultyBySkill: {type: object, additionalProperties: {type: integer, minimum: 1, maximum: 5}}
+        timezone: {type: string, maxLength: 64}
+    WindowInput:
+      type: object
+      additionalProperties: false
+      required: [label, durationMinutes, recurrence, capabilities]
+      properties:
+        label: {type: string, minLength: 1, maxLength: 80}
+        durationMinutes: {type: integer, minimum: 1, maximum: 180}
+        recurrence: {type: string, enum: [none, daily, weekdays, weekly]}
+        weekdays: {type: array, uniqueItems: true, items: {type: integer, minimum: 1, maximum: 7}}
+        localStartTime: {type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'}
+        context: {type: string, maxLength: 120}
+        capabilities: {$ref: '#/components/schemas/Capabilities'}
+    Window:
+      type: object
+      additionalProperties: false
+      required: [id, label, durationMinutes, recurrence, capabilities]
+      properties:
+        id: {type: string, format: uuid}
+        label: {type: string, minLength: 1, maxLength: 80}
+        durationMinutes: {type: integer, minimum: 1, maximum: 180}
+        recurrence: {type: string, enum: [none, daily, weekdays, weekly]}
+        weekdays: {type: array, uniqueItems: true, items: {type: integer, minimum: 1, maximum: 7}}
+        localStartTime: {type: string, pattern: '^([01][0-9]|2[0-3]):[0-5][0-9]$'}
+        context: {type: string, maxLength: 120}
+        capabilities: {$ref: '#/components/schemas/Capabilities'}
+    Suggestion:
+      type: object
+      description: Se a sugestão for exercício fixo sem material, instructions é obrigatório na resposta.
+      required: [activityKind, skill, estimatedMinutes, reason]
+      properties:
+        activityKind: {type: string, enum: [reading, listening, speaking, writing, review]}
+        skill: {type: string, enum: [reading, listening, speaking, writing]}
+        estimatedMinutes: {type: integer}
+        reason: {type: string}
+        instructions: {type: string, description: Instrução fixa de exercício disponível sem catálogo ou IA}
+        materialId: {type: string, format: uuid}
+        itemIds: {type: array, items: {type: string, format: uuid}}
+    Session:
+      type: object
+      required: [id, state, activityKind, skill, estimatedMinutes, actualSeconds, startedAt]
+      properties:
+        id: {type: string, format: uuid}
+        state: {type: string, enum: [active, completed, interrupted]}
+        activityKind: {type: string}
+        skill: {type: string}
+        estimatedMinutes: {type: integer}
+        actualSeconds: {type: integer}
+        materialId: {type: string, format: uuid}
+        learnerMaterialId: {type: string, format: uuid}
+        comprehension: {type: integer, minimum: 1, maximum: 5}
+        difficulty: {type: integer, minimum: 1, maximum: 5}
+        startedAt: {type: string, format: date-time}
+        endedAt: {type: string, format: date-time}
+    SessionPage:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Session'}}
+        nextCursor: {type: string}
+    Material:
+      type: object
+      required: [id, kind, title, level, estimatedMinutes, sourceName, accessConditions, license, supportsShadowing, available]
+      properties:
+        id: {type: string, format: uuid}
+        kind: {type: string, enum: [short_text, audio, video, external]}
+        title: {type: string}
+        level: {type: string}
+        topics: {type: array, items: {type: string}}
+        estimatedMinutes: {type: integer}
+        sourceName: {type: string}
+        sourceUrl: {type: string, format: uri}
+        accessConditions: {type: string, description: Condições visíveis para acessar o material}
+        license: {type: string}
+        supportsShadowing: {type: boolean}
+        available: {type: boolean}
+        url: {type: string, format: uri}
+        body: {type: string}
+        transcript: {type: string}
+    MaterialPage:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Material'}}
+        nextCursor: {type: string}
+    LexiconEntry:
+      type: object
+      required: [id, kind, expression, meaning, level, sourceName, license]
+      properties:
+        id: {type: string, format: uuid}
+        kind: {type: string, enum: [word, chunk]}
+        expression: {type: string}
+        meaning: {type: string}
+        level: {type: string}
+        topic: {type: string}
+        frequencyBand: {type: string, enum: [high, medium, other]}
+        frequencySource: {type: string}
+        sourceName: {type: string}
+        license: {type: string}
+        communicativeFunction: {type: string}
+        example: {type: string}
+        audioUrl: {type: string, format: uri}
+    LearnerMaterial:
+      type: object
+      required: [id, status, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        materialId: {type: string, format: uuid}
+        externalUrl: {type: string, format: uri}
+        externalTitle: {type: string}
+        status: {type: string, enum: [planned, in_progress, completed]}
+        interest: {type: string, enum: [interesting, neutral, not_interesting]}
+        comprehension: {type: integer, minimum: 1, maximum: 5}
+        difficulty: {type: integer, minimum: 1, maximum: 5}
+        createdAt: {type: string, format: date-time}
+    LearnerMaterialPage:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/LearnerMaterial'}}
+        nextCursor: {type: string}
+    ItemInput:
+      type: object
+      additionalProperties: false
+      required: [kind, expression, meaning]
+      properties:
+        kind: {type: string, enum: [word, chunk]}
+        expression: {type: string, minLength: 1, maxLength: 200}
+        meaning: {type: string, minLength: 1, maxLength: 500}
+        communicativeFunction: {type: string, maxLength: 200}
+        example: {type: string, maxLength: 500}
+        lexiconEntryId: {type: string, format: uuid}
+        materialId: {type: string, format: uuid}
+        learnerMaterialId: {type: string, format: uuid}
+        contextExcerpt: {type: string, maxLength: 300}
+        contextLocation: {type: string, maxLength: 200}
+    Item:
+      type: object
+      additionalProperties: false
+      required: [id, kind, expression, meaning, knownState, contextCount]
+      description: Os contextos de origem são consultados em /me/items/{itemId}/contexts; um item pode ter várias origens.
+      properties:
+        id: {type: string, format: uuid}
+        kind: {type: string, enum: [word, chunk]}
+        expression: {type: string, minLength: 1, maxLength: 200}
+        meaning: {type: string, minLength: 1, maxLength: 500}
+        communicativeFunction: {type: string, maxLength: 200}
+        example: {type: string, maxLength: 500}
+        lexiconEntryId: {type: string, format: uuid}
+        knownState: {type: string, enum: [unknown, known]}
+        contextCount: {type: integer, minimum: 0}
+    ItemPatch:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        expression: {type: string, minLength: 1, maxLength: 200}
+        meaning: {type: string, minLength: 1, maxLength: 500}
+        communicativeFunction: {type: string, maxLength: 200}
+        example: {type: string, maxLength: 500}
+        knownState: {type: string, enum: [unknown, known]}
+    ItemPage:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Item'}}
+        nextCursor: {type: string}
+    ItemContextInput:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        materialId: {type: string, format: uuid}
+        learnerMaterialId: {type: string, format: uuid}
+        excerpt: {type: string, maxLength: 300}
+        location: {type: string, maxLength: 200}
+    ItemContext:
+      type: object
+      additionalProperties: false
+      required: [id, itemId, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        itemId: {type: string, format: uuid}
+        materialId: {type: string, format: uuid}
+        learnerMaterialId: {type: string, format: uuid}
+        excerpt: {type: string, maxLength: 300}
+        location: {type: string, maxLength: 200}
+        createdAt: {type: string, format: date-time}
+    ItemContextPage:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/ItemContext'}}
+        nextCursor: {type: string}
+    ItemList:
+      type: object
+      required: [id, name]
+      properties:
+        id: {type: string, format: uuid}
+        name: {type: string}
+        itemIds: {type: array, items: {type: string, format: uuid}}
+    ReviewCard:
+      type: object
+      required: [id, item, dueAt]
+      properties:
+        id: {type: string, format: uuid}
+        item: {$ref: '#/components/schemas/Item'}
+        dueAt: {type: string, format: date-time}
+        suspendedAt: {type: string, format: date-time}
+    ReviewResult:
+      type: object
+      required: [cardId, rating, nextDueAt, manual]
+      properties:
+        cardId: {type: string, format: uuid}
+        rating: {type: string, enum: [again, hard, good, easy]}
+        nextDueAt: {type: string, format: date-time}
+        manual: {type: boolean}
+    ReviewEvent:
+      type: object
+      additionalProperties: false
+      required: [id, cardId, rating, reviewedAt, previousDueAt, nextDueAt, manual]
+      properties:
+        id: {type: string, format: uuid}
+        cardId: {type: string, format: uuid}
+        rating: {type: string, enum: [again, hard, good, easy]}
+        reviewedAt: {type: string, format: date-time}
+        previousDueAt: {type: string, format: date-time}
+        nextDueAt: {type: string, format: date-time}
+        manual: {type: boolean}
+    ReviewEventPage:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/ReviewEvent'}}
+        nextCursor: {type: string}
+    WritingInput:
+      type: object
+      additionalProperties: false
+      required: [body]
+      properties:
+        body: {type: string, minLength: 1, maxLength: 10000}
+        prompt: {type: string, maxLength: 500}
+        topic: {type: string, maxLength: 80}
+    WritingVersionInput:
+      type: object
+      additionalProperties: false
+      required: [body]
+      properties:
+        body: {type: string, minLength: 1, maxLength: 10000}
+    WritingVersion:
+      type: object
+      required: [id, versionNumber, body, createdAt]
+      properties:
+        id: {type: string, format: uuid}
+        versionNumber: {type: integer, minimum: 1}
+        body: {type: string}
+        createdAt: {type: string, format: date-time}
+    Writing:
+      type: object
+      required: [id, versions]
+      properties:
+        id: {type: string, format: uuid}
+        versions: {type: array, items: {$ref: '#/components/schemas/WritingVersion'}}
+    WritingPage:
+      type: object
+      required: [items]
+      properties:
+        items: {type: array, items: {$ref: '#/components/schemas/Writing'}}
+        nextCursor: {type: string}
+    PersonalDataExport:
+      type: object
+      additionalProperties: false
+      required: [generatedAt, account, profile, windows, sessions, materials, items, itemContexts, itemLists, reviewCards, reviewEvents, writings, goals, aiUsage]
+      properties:
+        generatedAt: {type: string, format: date-time}
+        account: {type: object, required: [email], properties: {email: {type: string, format: email}}}
+        profile: {oneOf: [{$ref: '#/components/schemas/Profile'}, {type: 'null'}]}
+        windows: {type: array, items: {$ref: '#/components/schemas/Window'}}
+        sessions: {type: array, items: {$ref: '#/components/schemas/Session'}}
+        materials: {type: array, items: {$ref: '#/components/schemas/LearnerMaterial'}}
+        items: {type: array, items: {$ref: '#/components/schemas/Item'}}
+        itemContexts: {type: array, items: {$ref: '#/components/schemas/ItemContext'}}
+        itemLists: {type: array, items: {$ref: '#/components/schemas/ItemList'}}
+        reviewCards: {type: array, items: {$ref: '#/components/schemas/ReviewCard'}}
+        reviewEvents: {type: array, items: {$ref: '#/components/schemas/ReviewEvent'}}
+        writings: {type: array, items: {$ref: '#/components/schemas/Writing'}}
+        goals: {$ref: '#/components/schemas/Goal'}
+        aiUsage:
+          type: array
+          items:
+            type: object
+            required: [purpose, status, createdAt]
+            properties:
+              purpose: {type: string}
+              status: {type: string}
+              providerCode: {type: string}
+              modelCode: {type: string}
+              inputTokens: {type: integer, minimum: 0}
+              outputTokens: {type: integer, minimum: 0}
+              estimatedCostMicroUsd: {type: integer, minimum: 0}
+              createdAt: {type: string, format: date-time}
+    AIQuota:
+      type: object
+      additionalProperties: false
+      required: [dailyLimit, usedToday, remainingToday, nextResetAt, availability]
+      properties:
+        dailyLimit: {type: integer, minimum: 0, description: Valor inicial de lançamento 10; configurável após medição}
+        usedToday: {type: integer, minimum: 0}
+        remainingToday: {type: integer, minimum: 0}
+        nextResetAt: {type: string, format: date-time}
+        availability: {type: string, enum: [available, individual_limit, global_budget, unavailable]}
+    AIExplanation:
+      type: object
+      required: [explanation, uncertain]
+      properties:
+        explanation: {type: string}
+        uncertain: {type: boolean}
+        uncertaintyNote: {type: string}
+    AIWritingFeedback:
+      type: object
+      required: [suggestions, uncertain]
+      properties:
+        suggestions:
+          type: array
+          items:
+            type: object
+            required: [excerpt, suggestion, reason]
+            properties:
+              excerpt: {type: string}
+              suggestion: {type: string}
+              reason: {type: string}
+        uncertain: {type: boolean}
+    Progress:
+      type: object
+      required: [totalSeconds, secondsBySkill, completedActivities, dueReviews, itemsInStudy]
+      properties:
+        totalSeconds: {type: integer, minimum: 0}
+        secondsBySkill:
+          type: object
+          properties:
+            reading: {type: integer}
+            listening: {type: integer}
+            speaking: {type: integer}
+            writing: {type: integer}
+        completedActivities: {type: integer}
+        dueReviews: {type: integer}
+        itemsInStudy: {type: integer}
+    Goal:
+      type: object
+      additionalProperties: false
+      properties:
+        targetMinutesWeek: {type: integer, minimum: 0, maximum: 10080}
+        targetSessionsWeek: {type: integer, minimum: 0, maximum: 100}
