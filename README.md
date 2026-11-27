@@ -1,6 +1,6 @@
 # Aprendizado autodidata de idiomas
 
-Base do MVP em Next.js, TypeScript e PostgreSQL. As jornadas de produto começam após as fases Setup e Foundational.
+MVP em Next.js, TypeScript e PostgreSQL. A primeira jornada permite criar um perfil, registrar janelas de tempo e começar uma sessão curta de escrita em inglês, com interrupção e retomada no mesmo registro.
 
 ## Ambiente local
 
@@ -9,6 +9,10 @@ Base do MVP em Next.js, TypeScript e PostgreSQL. As jornadas de produto começam
 3. Execute `npm ci` e `docker compose up -d db mail`.
 4. Execute `npm run db:migrate`. O script carrega `.env.local` e usa a credencial de migração. A aplicação usa somente `DATABASE_URL`, com o papel sem DDL.
 5. Execute `npm run dev`. O Mailpit de desenvolvimento abre em `http://127.0.0.1:8025`.
+
+Abra `http://localhost:3000`, crie uma conta e confirme o email no Mailpit. Entre, salve nível, objetivo e interesses em **Perfil**, e escolha uma duração em **Estudar**. A sugestão inicial é uma instrução fixa de escrita ligada ao primeiro interesse. A tela mostra o tempo efetivo acumulado ao interromper e retomar. O rascunho escrito nesta primeira jornada fica apenas na página; persistência da produção escrita pertence à jornada de prática posterior.
+
+O teste E2E usa Chrome instalado localmente; no CI usa Chromium do Playwright. Execute `npm run test:e2e` com banco e Mailpit ativos.
 
 As exclusões pessoais permanecem indisponíveis enquanto `DELETION_LEDGER_MODE=disabled`. Para habilitá-las, configure um bucket privado separado do backup do banco, com criptografia e permissão restrita de leitura, listagem e escrita. Nunca use o bucket de dados restaurado com o PostgreSQL.
 

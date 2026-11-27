@@ -33,7 +33,8 @@ export function publicErrorResponse(error: unknown, route: string, requestId: st
   const known = error instanceof PublicError ? error : null;
   const code = known?.code ?? "INTERNAL_ERROR";
   logEvent({ requestId, route, code, durationMs: performance.now() - startedAt });
-  return Response.json({ error: { code } }, { status: known?.status ?? 500, headers: { "Cache-Control": "no-store" } });
+  const message = known?.status === 400 ? "Entrada inválida." : known?.status === 401 ? "Entre novamente para continuar." : known?.status === 404 ? "Recurso não encontrado." : known?.status === 409 ? "Ação incompatível com o estado atual." : known?.status === 429 ? "Tente novamente mais tarde." : "Não foi possível concluir a ação.";
+  return Response.json({ code, message, requestId }, { status: known?.status ?? 500, headers: { "Cache-Control": "no-store" } });
 }
 
 export const emptyObject = z.strictObject({});

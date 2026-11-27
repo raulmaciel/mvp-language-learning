@@ -16,6 +16,9 @@ jobs:
         options: >-
           --health-cmd "pg_isready -U idiomas_migrator -d idiomas_test"
           --health-interval 3s --health-timeout 3s --health-retries 15
+      mail:
+        image: axllent/mailpit:latest
+        ports: ["1025:1025"]
     env:
       DATABASE_MIGRATOR_URL: postgresql://idiomas_migrator:test_migrator_only@127.0.0.1:5432/idiomas_test
       DATABASE_URL: postgresql://idiomas_migrator:test_migrator_only@127.0.0.1:5432/idiomas_test
