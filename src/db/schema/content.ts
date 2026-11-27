@@ -1,0 +1,42 @@
+import { boolean, integer, jsonb, pgTable, text, timestamp, uuid, varchar } from "drizzle-orm/pg-core";
+
+export const material = pgTable("material", {
+  id: uuid("id").primaryKey(),
+  kind: varchar("kind", { length: 16 }).notNull(),
+  title: varchar("title", { length: 200 }).notNull(),
+  description: varchar("description", { length: 1000 }).notNull().default(""),
+  url: varchar("url", { length: 2048 }),
+  body: text("body"),
+  transcript: text("transcript"),
+  estimatedMinutes: integer("estimated_minutes").notNull(),
+  level: varchar("level", { length: 16 }).notNull(),
+  topics: jsonb("topics").$type<string[]>().notNull().default([]),
+  sourceName: varchar("source_name", { length: 200 }).notNull(),
+  sourceUrl: varchar("source_url", { length: 2048 }),
+  accessConditions: varchar("access_conditions", { length: 500 }).notNull(),
+  license: varchar("license", { length: 200 }).notNull(),
+  rightsEvidenceRef: varchar("rights_evidence_ref", { length: 500 }),
+  rightsReviewedAt: timestamp("rights_reviewed_at", { withTimezone: true }),
+  supportsShadowing: boolean("supports_shadowing").notNull().default(false),
+  available: boolean("available").notNull().default(false),
+  publishedAt: timestamp("published_at", { withTimezone: true }),
+});
+
+export const lexiconEntry = pgTable("lexicon_entry", {
+  id: uuid("id").primaryKey(),
+  kind: varchar("kind", { length: 8 }).notNull(),
+  expression: varchar("expression", { length: 200 }).notNull(),
+  meaning: varchar("meaning", { length: 500 }).notNull(),
+  level: varchar("level", { length: 16 }).notNull(),
+  topic: varchar("topic", { length: 40 }),
+  frequencyBand: varchar("frequency_band", { length: 8 }),
+  frequencySource: varchar("frequency_source", { length: 200 }),
+  communicativeFunction: varchar("communicative_function", { length: 200 }),
+  example: varchar("example", { length: 500 }),
+  audioUrl: varchar("audio_url", { length: 2048 }),
+  license: varchar("license", { length: 200 }).notNull(),
+  sourceName: varchar("source_name", { length: 200 }).notNull(),
+  rightsEvidenceRef: varchar("rights_evidence_ref", { length: 500 }),
+  available: boolean("available").notNull().default(false),
+  publishedAt: timestamp("published_at", { withTimezone: true }),
+});

@@ -14,6 +14,8 @@ Abra `http://localhost:3000`, crie uma conta e confirme o email no Mailpit. Entr
 
 O teste E2E usa Chrome instalado localmente; no CI usa Chromium do Playwright. Execute `npm run test:e2e` com banco e Mailpit ativos.
 
+O catálogo curado usa `/api/v1/materials` e `/api/v1/lexicon` para consultas autenticadas com filtros e paginação. Publicação é feita apenas pelo serviço de domínio para `catalog_admin`, após validação de fonte, acesso e direitos de reprodução. `src/db/seeds/catalog-fixtures.ts` gera conteúdo fictício para testes de cobertura; não publica obras reais.
+
 As exclusões pessoais permanecem indisponíveis enquanto `DELETION_LEDGER_MODE=disabled`. Para habilitá-las, configure um bucket privado separado do backup do banco, com criptografia e permissão restrita de leitura, listagem e escrita. Nunca use o bucket de dados restaurado com o PostgreSQL.
 
 ## Verificações
