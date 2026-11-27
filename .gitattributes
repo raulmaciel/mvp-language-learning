@@ -1,0 +1,2 @@
+# Scripts supplied by Spec Kit are tooling, not application source.
+.specify/scripts/** linguist-vendored
