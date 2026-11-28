@@ -24,6 +24,7 @@ test("leitura, escuta e fala registram prática com alternativa ao microfone", a
     await expect(page.getByText("Qual é a ideia principal?")).toBeVisible();
     await page.getByLabel("Expressão").fill("sunshine"); await page.getByLabel("Significado").fill("luz do sol");
     await page.getByRole("button", { name: "Salvar item" }).click();
+    await expect(page.getByRole("status")).toContainText("Item salvo para revisão");
     await page.getByRole("button", { name: "Concluir prática" }).click();
     await expect(page.getByRole("status")).toContainText("Prática registrada");
     await page.goto("/practice/listening");

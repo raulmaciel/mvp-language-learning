@@ -8,6 +8,7 @@ import { consumeLimit } from "@/shared/abuse-protection";
 import { sendAccountEmail } from "@/modules/auth/email";
 
 const config = serverConfig();
+const authAttemptLimit = config.NODE_ENV === "production" ? 5 : 20;
 
 export const auth = betterAuth({
   baseURL: config.BETTER_AUTH_URL,
@@ -40,8 +41,8 @@ export const auth = betterAuth({
     window: 60,
     max: 60,
     customRules: {
-      "/sign-in/email": { window: 60, max: 5 },
-      "/sign-up/email": { window: 60, max: 5 },
+      "/sign-in/email": { window: 60, max: authAttemptLimit },
+      "/sign-up/email": { window: 60, max: authAttemptLimit },
       "/request-password-reset": { window: 3600, max: 5 },
     },
     customStorage: {

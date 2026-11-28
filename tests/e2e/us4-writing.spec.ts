@@ -15,6 +15,7 @@ test("escrita móvel preserva rascunho em falha e mantém versões", async ({ pa
     await page.goto("/items");
     await page.getByLabel("Expressão").fill("sunshine"); await page.getByLabel("Significado").fill("luz do sol");
     await page.getByRole("button", { name: "Salvar item" }).click();
+    await expect(page.getByRole("status")).toContainText("Item salvo");
     await page.goto("/practice/writing");
     await expect(page.getByText("sunshine")).toBeVisible();
     await page.getByLabel("Desafio opcional").fill("Write about your day");
