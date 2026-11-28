@@ -53,3 +53,5 @@ npm run build
 ```
 
 O roteiro completo das jornadas e gates de liberação está em [quickstart.md](specs/001-aprendizado-autodidata-idiomas/quickstart.md). Migrações são arquivos SQL versionados em `src/db/migrations/`; `db:migrate` aplica apenas arquivos novos e rejeita alterações em arquivos já aplicados. Nunca execute `drizzle-kit push` em produção.
+
+`npm run perf:local` repete um ensaio de 50 sessões temporárias e apaga as contas de teste ao final. Resultados e limites da medição estão em [performance.md](docs/validation/performance.md).
