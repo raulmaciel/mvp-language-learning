@@ -1,46 +1,59 @@
-# Aprendizado autodidata de idiomas
+# MVP Language Learning — inglês para autodidatas
 
-MVP em Next.js, TypeScript e PostgreSQL. As jornadas de perfil, estudo, conteúdo, revisão, prática, ajuda opcional de IA e progresso estão implementadas na branch da feature. A liberação para dados reais depende dos gates descritos em `specs/001-aprendizado-autodidata-idiomas/security.md`.
+Uma aplicação para quem estuda inglês por conta própria e precisa transformar o tempo disponível em prática possível. A pessoa informa interesses, nível e uma janela de 5 a 20 minutos; o app sugere uma atividade que cabe naquele momento. O ciclo continua com conteúdo, vocabulário salvo, revisão, prática das quatro habilidades e acompanhamento do progresso, sem uma sequência obrigatória de lições.
 
-## Fluxo Git
+**Estado do projeto:** MVP funcional integrado na branch `dev`, com interface e apoio em português e inglês como idioma-alvo. O ambiente local usa conteúdo fictício e IA desativada. A abertura para dados e obras reais depende das [evidências e aprovações de liberação](docs/validation/release-evidence.md).
 
-`main` guarda a base estável do novo MVP; `dev` reúne etapas implementadas e testadas. Cada mudança continua em uma branch de feature, com commits pequenos e testes pertinentes. Abra PR da feature para `dev` após revisão e, quando os gates de liberação estiverem completos, PR de `dev` para `main`. O histórico anterior, independente deste MVP, foi preservado em `archive/pre-mvp-root`.
+## O que a pessoa pode fazer
 
-## Ambiente local
+1. **Definir seu contexto:** informar nível autodeclarado, objetivo, interesses e janelas de estudo. O perfil não pede idioma nativo.
+2. **Estudar no tempo que tem:** pedir uma sugestão ao iniciar uma janela ou sessão espontânea. A recomendação considera duração e capacidades declaradas, sem criar agenda antecipada; uma sessão espontânea começa com opções silenciosas. É possível interromper, retomar e registrar apenas o tempo efetivo, sem punição.
+3. **Aprender com conteúdo e contexto:** consultar materiais curados quando aprovados ou salvar um link pessoal, registrar leitura/escuta, compreensão e dificuldade, e guardar palavras ou *chunks* (expressões úteis) com o contexto de origem. A mesma expressão reutiliza o item e pode ter contextos diferentes.
+4. **Revisar e produzir:** responder cartões de revisão, escrever versões do próprio texto, praticar leitura, escuta e fala por *shadowing*, e consultar o progresso. Itens salvos podem aparecer como sugestões opcionais na escrita e na fala.
+5. **Controlar seus dados:** exportar os dados pessoais ou excluir a conta após confirmar a senha. Exclusões seletivas também estão disponíveis para recursos de estudo.
 
-1. Instale Node.js 24 LTS, npm e Docker com o daemon ativo.
-2. Copie `.env.example` para `.env.local` e substitua os valores de desenvolvimento se necessário. Os valores do exemplo são locais e não devem ser usados em produção.
-3. Execute `npm ci` e `docker compose up -d db mail ledger`.
-4. Execute `npm run db:migrate`. O script carrega `.env.local` e usa a credencial de migração. A aplicação usa somente `DATABASE_URL`, com o papel sem DDL.
-5. Execute `npm run ledger:prepare` para criar o bucket local de testes e depois `npm run dev`. O Mailpit de desenvolvimento abre em `http://127.0.0.1:8025`.
+### Funcionalidades implementadas
 
-Abra `http://localhost:3000`, crie uma conta e confirme o email no Mailpit. Entre, salve nível, objetivo e interesses em **Perfil**, e escolha uma duração em **Estudar**. A sugestão inicial é uma instrução fixa de escrita ligada ao primeiro interesse. A tela mostra o tempo efetivo acumulado ao interromper e retomar. O rascunho escrito nesta primeira jornada fica apenas na página; persistência da produção escrita pertence à jornada de prática posterior.
+| Área | Comportamento |
+|---|---|
+| **Perfil e estudo** | A primeira atividade pode ser uma instrução fixa de escrita ligada ao interesse informado, sem depender de catálogo ou IA. A tentativa dessa jornada fica na página; textos persistentes são criados na área de Escrita. Janelas podem ter sua duração atualizada. |
+| **Conteúdo e itens** | `/api/v1/materials` e `/api/v1/lexicon` oferecem consulta autenticada com filtros e paginação. Links pessoais não exigem baixar a obra. Itens e contextos são isolados por conta; repetir o mesmo pedido não duplica o registro. Exclusão seletiva exige marcador externo. |
+| **Revisões** | Cartões vencidos entram na fila; revisão manual antes do vencimento não altera a data agendada. Novamente, Difícil, Bom e Fácil usam intervalos determinísticos de 1, 3, 7, 14 ou 30 dias. O histórico mostra as datas anterior e seguinte. |
+| **Escrita** | Texto livre ou desafio opcional inicia uma versão. Novos salvamentos preservam as anteriores. Após falha de rede, o rascunho permanece no editor e o pedido pode ser repetido com a mesma chave de idempotência. Itens salvos são sugestões opcionais; exclusão usa o ledger externo. |
+| **Leitura e escuta** | Material curado ou link pessoal pode originar sessão com tempo, compreensão, dificuldade e itens salvos com contexto. A leitura oferece perguntas genéricas opcionais se restarem pelo menos dois minutos. |
+| **Fala** | *Shadowing* requer áudio publicado para esse uso. A gravação da própria voz é opcional e permanece no dispositivo; negar o microfone não impede concluir a prática. |
+| **Ajuda de IA** | Explica vocabulário, chunks e gramática e sugere melhorias em textos, sem editar o original automaticamente. É opcional e começa desativada. Falha ou limite da IA não bloqueia o estudo manual. |
+| **Progresso** | Soma o tempo efetivo uma vez por sessão, separa habilidades e apresenta totais diários e semanais no fuso do perfil, atividades concluídas, itens em estudo, revisões pendentes e histórico. Metas semanais podem mudar sem reescrever o histórico. |
+| **Privacidade** | Reautenticação gera token de uso único, específico para exportação ou exclusão e válido por cinco minutos. O JSON exportado não inclui senha, tokens de sessão nem de verificação. A conta só é declarada excluída após marcador externo, remoção ativa e confirmação do marcador. |
+| **Acessibilidade** | Em telas pequenas, a navegação pode ser percorrida horizontalmente. O primeiro foco do teclado oferece atalho para o conteúdo; materiais de áudio exibem transcrição quando disponível e falhas de registro têm mensagem acessível. |
 
-O teste E2E usa Chrome instalado localmente; no CI usa Chromium do Playwright. Execute `npm run test:e2e` com banco e Mailpit ativos.
+## Decisões de engenharia
 
-O catálogo curado usa `/api/v1/materials` e `/api/v1/lexicon` para consultas autenticadas com filtros e paginação. Publicação é feita apenas pelo serviço de domínio para `catalog_admin`, após validação de fonte, acesso e direitos de reprodução. `src/db/seeds/catalog-fixtures.ts` gera conteúdo fictício para testes de cobertura; não publica obras reais. Os [32 slots candidatos e suas pendências de direitos](docs/catalog-rights.md) aguardam revisão individual e aprovação de publicação, assim como as 160 entradas lexicais reais.
+O projeto usa **Next.js, React, TypeScript e PostgreSQL** em um monólito modular: interface e API JSON compartilham o mesmo serviço, enquanto regras de estudo, conteúdo, prática, privacidade e IA ficam em módulos de domínio. As sugestões de atividades são determinísticas; a IA não monta o plano de estudo.
 
-O serviço `ledger` do Compose usa Moto, um emulador S3 efêmero apenas para testes locais; seus marcadores não sobrevivem à recriação do contêiner. Para produção, configure um bucket S3 privado e persistente separado do backup do banco, com criptografia e permissão restrita de leitura, listagem e escrita. Nunca use o bucket de dados restaurado com o PostgreSQL.
+- **Acesso e persistência:** Better Auth cuida da identidade; as rotas pessoais verificam sessão e propriedade do recurso. Drizzle ORM e migrações SQL versionadas persistem os dados. A credencial da aplicação não executa DDL; `db:migrate` usa uma credencial separada, aplica apenas migrações novas e rejeita alterações nas já aplicadas.
+- **Conteúdo com direitos revisados:** só o papel `catalog_admin` pode publicar pelo serviço de domínio, com validação de fonte, acesso e evidência de direitos. `src/db/seeds/catalog-fixtures.ts` gera materiais fictícios para testes; URLs `example.com` não fornecem áudio real. Os [32 slots candidatos](docs/catalog-rights.md) e as 160 entradas lexicais reais ainda exigem revisão individual e aprovação.
+- **Exclusão resistente a restauração:** marcadores mínimos com HMAC ficam em armazenamento de objetos separado do backup do banco. O Compose usa Moto, um emulador S3 **efêmero** apenas para desenvolvimento: seus marcadores não sobrevivem à recriação do contêiner. Em produção, o bucket precisa ser privado, persistente, criptografado e ter acesso restrito de leitura, listagem e escrita.
+- **IA com custo controlado:** `AI_MODE=disabled` é o padrão. Em ambiente aprovado, `AI_API_KEY`, `AI_MODEL` e preços verificados por milhão de tokens habilitam a API Responses com `store: false`. O servidor reserva custo antes da chamada; os limites iniciais são dez pedidos por pessoa/dia e US$ 25/mês no total. Respostas idempotentes ficam no banco por até 30 dias e exigem expurgo; a auditoria não guarda prompts nem textos. Prazos, preços e alertas ainda precisam de aprovação operacional.
 
-Em **Conteúdo**, é possível registrar links externos sem baixar a obra e consultar o catálogo curado quando houver materiais publicados com direitos revisados. Em **Itens**, a mesma expressão normalizada reutiliza um item e preserva contextos de origens diferentes. A exclusão seletiva só conclui após registrar um marcador no ledger externo.
+## Executar localmente
 
-Em **Revisões**, escolha um item salvo para criar um cartão. A fila mostra cartões vencidos; a opção de revisão manual permite praticar antes do vencimento sem alterar a data agendada. As respostas Novamente, Difícil, Bom e Fácil usam intervalos determinísticos de 1, 3, 7, 14 ou 30 dias. O histórico mostra a data anterior e a próxima data, inclusive para práticas manuais.
+**Pré-requisitos:** Node.js 24 LTS, npm e Docker com o daemon ativo.
 
-Em **Escrita**, um texto livre ou desafio opcional cria a primeira versão. Cada novo salvamento guarda outra versão sem substituir as anteriores. Em falha de rede, o editor mantém o rascunho e permite repetir o mesmo pedido. Itens salvos aparecem como sugestões opcionais. A exclusão depende do ledger externo.
+```powershell
+if (-not (Test-Path .env.local)) { Copy-Item .env.example .env.local }
+npm ci
+docker compose up -d db mail ledger
+npm run db:migrate
+npm run ledger:prepare
+npm run dev
+```
 
-Em **Leitura** e **Escuta**, selecione um material curado ou link pessoal, registre a sessão com compreensão e dificuldade e salve palavras ou chunks com contexto. A leitura oferece perguntas genéricas opcionais quando restarem pelo menos dois minutos. Em **Fala**, o shadowing exige áudio publicado para esse fim; a gravação da própria voz é opcional e permanece no dispositivo. Negar acesso ao microfone não impede concluir a prática. Os materiais do catálogo de teste são fictícios e não trazem arquivos de áudio reais.
+Revise os valores de desenvolvimento em `.env.local`; o arquivo não deve ser versionado e os exemplos não servem para produção. A aplicação usa `DATABASE_URL`, enquanto a migração usa `DATABASE_MIGRATOR_URL`. O comando `ledger:prepare` cria o bucket local de testes.
 
-A **Ajuda opcional da IA** começa desativada (`AI_MODE=disabled`). Para habilitá-la em um ambiente aprovado, configure `AI_API_KEY`, `AI_MODEL` e os preços verificados por milhão de tokens de entrada e saída; o servidor usa a API Responses sem armazenamento no provedor (`store: false`). Cada pedido reserva custo antes da chamada, respeitando inicialmente 10 pedidos por pessoa ao dia e US$ 25 por mês no total. Respostas para repetição idempotente ficam no banco por até 30 dias e exigem limpeza periódica; auditoria não guarda prompts nem textos. A abertura real depende da validação operacional de custo e privacidade.
+Abra **http://localhost:3000**, crie uma conta e confirme o email no **Mailpit em http://127.0.0.1:8025**. Entre, preencha **Perfil** e escolha uma duração em **Estudar** para seguir o primeiro ciclo. O catálogo local contém apenas fixtures fictícias, e os arquivos de áudio nelas não são reais.
 
-Em **Progresso**, o painel soma o tempo efetivo das sessões uma vez por registro, separa habilidades e apresenta totais por dia e semana no fuso do perfil. Mostra atividades concluídas, itens em estudo, revisões pendentes e histórico de sessões. Metas semanais podem ser ajustadas sem alterar o histórico; em **Perfil**, também é possível atualizar a duração de uma janela existente.
-
-Em **Privacidade**, confirme a senha para baixar um JSON dos dados pessoais ou excluir a conta. A prova de senha gera um token de uso único válido por cinco minutos e restrito à ação escolhida. A exportação não inclui senha, tokens de sessão nem tokens de verificação. A exclusão só é concluída depois de registrar o marcador no ledger externo, remover os dados ativos e confirmar o marcador. A restauração de backup anterior a exclusões ainda requer o replay operacional antes de liberar o serviço.
-
-Em telas pequenas, a navegação pode ser percorrida horizontalmente. O primeiro foco do teclado oferece um atalho para o conteúdo. Materiais de áudio curados exibem transcrição quando disponível; as práticas continuam mostrando uma mensagem de erro acessível se o registro falhar.
-
-Para verificar uma restauração, mantenha o ambiente restaurado isolado da aplicação e da rede pública, aplique as migrações no banco restaurado, defina `RESTORE_DATABASE_URL` pela gestão de segredos e execute `./scripts/restore-verification.ps1 -RestoreId <identificador-do-backup> -ExpectedMarkers <contagem-independente> -IsolationConfirmed`. O destino deve ser diferente do banco ativo e não pode ter outras conexões. O comando compara a contagem antes de alterar dados, relê todos os marcadores externos, inclusive os já concluídos, reaplica exclusões e retorna erro se o ledger falhar. Só reabra o serviço depois de registrar o resultado, conferir as contagens e aprovar a verificação operacional. Não execute o replay contra o banco ativo. `npm run privacy:restore-drill` repete localmente o ensaio com dois bancos temporários, backup sintético e bucket separado no Moto; não substitui a restauração de um backup operacional. `npm run privacy:purge` remove concessões e sessões expiradas, verificações vencidas, respostas e auditorias de IA antigas e limites de abuso fora da janela; agende-o em produção somente após aprovação dos prazos de retenção propostos.
-
-## Verificações
+## Testes e evidências
 
 ```powershell
 npm run typecheck
@@ -52,12 +65,27 @@ npm run test:e2e
 npm run build
 ```
 
-O roteiro completo das jornadas e gates de liberação está em [quickstart.md](specs/001-aprendizado-autodidata-idiomas/quickstart.md). Migrações são arquivos SQL versionados em `src/db/migrations/`; `db:migrate` aplica apenas arquivos novos e rejeita alterações em arquivos já aplicados. Nunca execute `drizzle-kit push` em produção.
+Os testes E2E usam Chrome instalado localmente e Chromium do Playwright no CI; precisam do banco e do Mailpit ativos. A [execução aprovada em `dev`](https://github.com/raulmaciel/mvp-language-learning/actions/runs/46156644138) passou migrações, tipos, lint, build, auditoria crítica, varredura de segredos, **9 testes unitários, 16 de integração, 24 de segurança e 9 E2E**.
 
-`npm run perf:local` repete um ensaio de 50 sessões temporárias e apaga as contas de teste ao final. Resultados e limites da medição estão em [performance.md](docs/validation/performance.md).
+`npm run perf:local` mede 50 sessões temporárias e remove as contas de teste ao final. O ensaio ocorreu no servidor de desenvolvimento; resultados e limites estão em [performance.md](docs/validation/performance.md). `npm run privacy:restore-drill` cria dois bancos temporários, faz backup sintético anterior a exclusões e testa o replay com bucket separado no Moto. Esse ensaio passou, mas não substitui a restauração de um backup operacional. O [roteiro completo](specs/001-aprendizado-autodidata-idiomas/quickstart.md) e as [evidências de liberação](docs/validation/release-evidence.md) distinguem testes técnicos, simulações e validações pendentes.
 
-## Operação, rollback e liberação
+## Operação e liberação
 
-Em cada implantação, aplique migrações novas com a credencial de migração e registre o commit publicado. O papel da aplicação não executa DDL. Para reverter código, recoloque o commit anterior da aplicação; as migrações não têm `down` automático. Para reverter dados, restaure um backup em ambiente isolado, reaplique todos os marcadores do ledger e valide o resultado antes de expor o serviço. Uma restauração diretamente no banco ativo pode reintroduzir dados excluídos.
+Para verificar uma restauração real, mantenha o ambiente restaurado isolado da aplicação e da rede pública, aplique as migrações no banco restaurado e defina `RESTORE_DATABASE_URL` pela gestão de segredos:
 
-A liberação permanece bloqueada: faltam revisão jurídica do inventário e retenção, catálogo real licenciado, custo e alertas reais de IA, restauração isolada de um backup operacional e pesquisa moderada. O ensaio de restauração com dados sintéticos passou; resultados e limites constam em [release-evidence.md](docs/validation/release-evidence.md). O catálogo local usa apenas fixtures fictícias, a IA real está desligada e a carga medida foi no servidor de desenvolvimento.
+```powershell
+./scripts/restore-verification.ps1 -RestoreId <identificador-do-backup> -ExpectedMarkers <contagem-independente> -IsolationConfirmed
+```
+
+O destino deve ser diferente do banco ativo e não pode ter outras conexões. O script compara a contagem antes de alterar dados, relê inclusive marcadores concluídos, reaplica exclusões e falha se o ledger estiver indisponível. Só reabra o serviço depois de registrar o resultado, conferir as contagens e aprovar a verificação operacional. Nunca execute o replay contra o banco ativo nem restaure com o bucket de marcadores vindo do backup do PostgreSQL.
+
+`npm run privacy:purge` remove concessões e sessões expiradas, verificações vencidas, respostas e auditorias de IA antigas e limites de abuso fora da janela. Agende o expurgo em produção apenas após aprovação dos prazos. Em cada implantação, aplique migrações com a credencial apropriada e registre o commit. Não use `drizzle-kit push` em produção: as migrações SQL não têm `down` automático. Para reverter código, recoloque o commit anterior; para reverter dados, restaure um backup isolado, reaplique todos os marcadores e valide antes de expor o serviço. Restaurar diretamente no banco ativo pode reintroduzir dados excluídos.
+
+**Ainda não está liberado para produção ou coleta de dados reais.** Faltam revisão jurídica do [inventário de dados](docs/privacy-inventory.md) e do [aviso de privacidade](docs/privacy-notice-draft.md), prazos de retenção e fornecedores aprovados; catálogo real licenciado; custo faturado e alertas da IA; restauração de backup operacional; e pesquisa moderada. O [relatório de liberação](docs/validation/release-evidence.md) registra o que passou e o que segue aberto. A IA real está desligada.
+
+## Documentação e fluxo Git
+
+- [Especificação do produto](specs/001-aprendizado-autodidata-idiomas/spec.md), [plano técnico](specs/001-aprendizado-autodidata-idiomas/plan.md), [contrato da API](specs/001-aprendizado-autodidata-idiomas/contracts/openapi.yaml) e [segurança](specs/001-aprendizado-autodidata-idiomas/security.md).
+- [Inventário de dados](docs/privacy-inventory.md), [direitos do catálogo](docs/catalog-rights.md), [custo da IA](docs/validation/ai-cost.md) e [evidências de validação](docs/validation/release-evidence.md).
+
+`main` guarda a base estável do MVP; `dev` integra etapas implementadas e testadas. Mudanças são feitas em branches de feature, com commits pequenos e PR para `dev` após revisão. Quando os gates de liberação estiverem completos, o caminho é PR de `dev` para `main`. O histórico anterior, independente deste MVP, está preservado em `archive/pre-mvp-root`.
