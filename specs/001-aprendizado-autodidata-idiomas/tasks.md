@@ -106,16 +106,16 @@
 
 ### Tests for User Story 3
 
-- [ ] T037 [P] [US3] Escrever testes unitários de ordem `again ≤ hard ≤ good ≤ easy`, vencimento, ordenação por `due_at`/última avaliação/criação e revisão manual em `tests/unit/review-scheduler.test.ts`.
-- [ ] T038 [P] [US3] Escrever testes de contrato, transação, idempotência, posse de cartão, marcação de item conhecido sem mudar vencimento e histórico paginado com `previousDueAt`/`nextDueAt` e filtro `cardId` autorizado em `tests/integration/us3-reviews.test.ts`.
-- [ ] T039 [P] [US3] Escrever fluxo móvel de cartão, resposta e histórico paginado que mostra vencimentos anterior/novo e revisão manual em `tests/e2e/us3-review.spec.ts`.
+- [X] T037 [P] [US3] Escrever testes unitários de ordem `again ≤ hard ≤ good ≤ easy`, vencimento, ordenação por `due_at`/última avaliação/criação e revisão manual em `tests/unit/review-scheduler.test.ts`.
+- [X] T038 [P] [US3] Escrever testes de contrato, transação, idempotência, posse de cartão, marcação de item conhecido sem mudar vencimento e histórico paginado com `previousDueAt`/`nextDueAt` e filtro `cardId` autorizado em `tests/integration/us3-reviews.test.ts`.
+- [X] T039 [P] [US3] Escrever fluxo móvel de cartão, resposta e histórico paginado que mostra vencimentos anterior/novo e revisão manual em `tests/e2e/us3-review.spec.ts`.
 
 ### Implementation for User Story 3
 
-- [ ] T040 [US3] Criar tabelas e índices em `src/db/schema/review.ts` e `src/db/migrations/0006_review.sql`; aplicar `data-model.md: review_card.user_id`, `review_card.study_item_id`, `review_card.stage`, `review_card.due_at`, `review_card.last_reviewed_at`, `review_card.suspended_at`, `review_event.user_id`, `review_event.card_id`, `review_event.rating`, `review_event.reviewed_at`, `review_event.previous_due_at`, `review_event.next_due_at`, `review_event.manual`, `review_event.idempotency_key`; incluir `review_card.id`, `review_card.created_at`, `review_event.id` de `data-model.md`; indexar `review_event(user_id, reviewed_at, id)` para cursor estável do histórico.
-- [ ] T041 [US3] Implementar agenda determinística, fila por vencimento/avaliação/criação e histórico paginado por `(reviewed_at,id)` da própria conta em `src/modules/review/service.ts`; filtro `cardId` exige posse, suspensão e resposta são transacionais, revisão manual preserva vencimento salvo reagendamento explícito.
-- [ ] T042 [US3] Expor criação de cartão, fila vencida/manual, histórico paginado e resposta idempotente em `src/app/api/v1/me/reviews/cards/route.ts`, `src/app/api/v1/me/reviews/due/route.ts`, `src/app/api/v1/me/reviews/history/route.ts` e `src/app/api/v1/me/reviews/[cardId]/answers/route.ts`.
-- [ ] T043 [US3] Criar tela móvel de cartões, classificação, próxima data e histórico paginado com vencimento anterior/novo e revisão manual em `src/app/(app)/reviews/page.tsx`, com estado sem pendências.
+- [X] T040 [US3] Criar tabelas e índices em `src/db/schema/review.ts` e `src/db/migrations/0006_review.sql`; aplicar `data-model.md: review_card.user_id`, `review_card.study_item_id`, `review_card.stage`, `review_card.due_at`, `review_card.last_reviewed_at`, `review_card.suspended_at`, `review_event.user_id`, `review_event.card_id`, `review_event.rating`, `review_event.reviewed_at`, `review_event.previous_due_at`, `review_event.next_due_at`, `review_event.manual`, `review_event.idempotency_key`; incluir `review_card.id`, `review_card.created_at`, `review_event.id` de `data-model.md`; indexar `review_event(user_id, reviewed_at, id)` para cursor estável do histórico.
+- [X] T041 [US3] Implementar agenda determinística, fila por vencimento/avaliação/criação e histórico paginado por `(reviewed_at,id)` da própria conta em `src/modules/review/service.ts`; filtro `cardId` exige posse, suspensão e resposta são transacionais, revisão manual preserva vencimento salvo reagendamento explícito.
+- [X] T042 [US3] Expor criação de cartão, fila vencida/manual, histórico paginado e resposta idempotente em `src/app/api/v1/me/reviews/cards/route.ts`, `src/app/api/v1/me/reviews/due/route.ts`, `src/app/api/v1/me/reviews/history/route.ts` e `src/app/api/v1/me/reviews/[cardId]/answers/route.ts`.
+- [X] T043 [US3] Criar tela móvel de cartões, classificação, próxima data e histórico paginado com vencimento anterior/novo e revisão manual em `src/app/(app)/reviews/page.tsx`, com estado sem pendências.
 
 **Checkpoint**: US1–US3 fecham o primeiro ciclo P1 de perfil → sessão → conteúdo → item → revisão; progresso completo entra em US6.
 

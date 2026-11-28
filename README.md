@@ -20,6 +20,8 @@ O serviço `ledger` do Compose usa Moto, um emulador S3 efêmero apenas para tes
 
 Em **Conteúdo**, é possível registrar links externos sem baixar a obra e consultar o catálogo curado quando houver materiais publicados com direitos revisados. Em **Itens**, a mesma expressão normalizada reutiliza um item e preserva contextos de origens diferentes. A exclusão seletiva só conclui após registrar um marcador no ledger externo.
 
+Em **Revisões**, escolha um item salvo para criar um cartão. A fila mostra cartões vencidos; a opção de revisão manual permite praticar antes do vencimento sem alterar a data agendada. As respostas Novamente, Difícil, Bom e Fácil usam intervalos determinísticos de 1, 3, 7, 14 ou 30 dias. O histórico mostra a data anterior e a próxima data, inclusive para práticas manuais.
+
 ## Verificações
 
 ```powershell
