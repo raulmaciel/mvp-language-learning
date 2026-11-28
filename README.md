@@ -1,6 +1,10 @@
 # Aprendizado autodidata de idiomas
 
-MVP em Next.js, TypeScript e PostgreSQL. A primeira jornada permite criar um perfil, registrar janelas de tempo e começar uma sessão curta de escrita em inglês, com interrupção e retomada no mesmo registro.
+MVP em Next.js, TypeScript e PostgreSQL. As jornadas de perfil, estudo, conteúdo, revisão, prática, ajuda opcional de IA e progresso estão implementadas na branch da feature. A liberação para dados reais depende dos gates descritos em `specs/001-aprendizado-autodidata-idiomas/security.md`.
+
+## Fluxo Git
+
+`main` guarda a base estável do novo MVP; `dev` reúne etapas implementadas e testadas. Cada mudança continua em uma branch de feature, com commits pequenos e testes pertinentes. Abra PR da feature para `dev` após revisão e, quando os gates de liberação estiverem completos, PR de `dev` para `main`. O histórico anterior, independente deste MVP, foi preservado em `archive/pre-mvp-root`.
 
 ## Ambiente local
 
@@ -29,6 +33,8 @@ Em **Leitura** e **Escuta**, selecione um material curado ou link pessoal, regis
 A **Ajuda opcional da IA** começa desativada (`AI_MODE=disabled`). Para habilitá-la em um ambiente aprovado, configure `AI_API_KEY`, `AI_MODEL` e os preços verificados por milhão de tokens de entrada e saída; o servidor usa a API Responses sem armazenamento no provedor (`store: false`). Cada pedido reserva custo antes da chamada, respeitando inicialmente 10 pedidos por pessoa ao dia e US$ 25 por mês no total. Respostas para repetição idempotente ficam no banco por até 30 dias e exigem limpeza periódica; auditoria não guarda prompts nem textos. A abertura real depende da validação operacional de custo e privacidade.
 
 Em **Progresso**, o painel soma o tempo efetivo das sessões uma vez por registro, separa habilidades e apresenta totais por dia e semana no fuso do perfil. Mostra atividades concluídas, itens em estudo, revisões pendentes e histórico de sessões. Metas semanais podem ser ajustadas sem alterar o histórico; em **Perfil**, também é possível atualizar a duração de uma janela existente.
+
+Em **Privacidade**, confirme a senha para baixar um JSON dos dados pessoais ou excluir a conta. A prova de senha gera um token de uso único válido por cinco minutos e restrito à ação escolhida. A exportação não inclui senha, tokens de sessão nem tokens de verificação. A exclusão só é concluída depois de registrar o marcador no ledger externo, remover os dados ativos e confirmar o marcador. A restauração de backup anterior a exclusões ainda requer o replay operacional antes de liberar o serviço.
 
 ## Verificações
 

@@ -199,7 +199,7 @@
 
 **Purpose**: Fechar o ciclo completo, comprovar conformidade e preparar liberação sem assumir aprovações externas.
 
-- [ ] T070 Implementar exportação JSON completa após reautenticação e exclusão de conta com marcador externo em `src/modules/privacy/account-deletion.ts`, `src/modules/privacy/export.ts`, `src/app/api/v1/me/account/route.ts`, `src/app/api/v1/me/privacy/export/route.ts` e `src/app/(app)/settings/privacy/page.tsx`; não incluir segredos, usar resposta sem cache e apagar todos os dados ativos.
+- [X] T070 Implementar exportação JSON completa após reautenticação e exclusão de conta com marcador externo em `src/modules/privacy/account-deletion.ts`, `src/modules/privacy/export.ts`, `src/app/api/v1/me/account/route.ts`, `src/app/api/v1/me/privacy/export/route.ts` e `src/app/(app)/settings/privacy/page.tsx`; não incluir segredos, usar resposta sem cache e apagar todos os dados ativos.
 - [ ] T071 Implementar expiração de metadados e reaplicação dos marcadores externos de exclusões de conta e recursos após restauração em `src/modules/privacy/retention.ts` e `scripts/restore-verification.ps1`; depende de T070, segue prazos aprovados e bloqueia reabertura até concluir replay.
 - [ ] T072 Escrever testes de exportação, exclusão de conta/recurso, retenção, restauração de backup anterior às exclusões, acesso cruzado e ausência de dados sensíveis em `tests/security/privacy-lifecycle.test.ts`.
 - [ ] T073 [P] Revisar navegação móvel, teclado, rótulos, contraste, alternativa ao áudio e estados de falha em `tests/e2e/accessibility.spec.ts` e `src/app/(app)/layout.tsx`.
