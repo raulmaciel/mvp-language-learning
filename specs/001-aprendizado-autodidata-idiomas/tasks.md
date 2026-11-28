@@ -208,7 +208,7 @@
 - [ ] T076 Registrar fonte, condições de acesso, licença/evidência e revisão de cada material do catálogo mínimo em `docs/catalog-rights.md`; obter aprovação de publicação antes de servir obras reais.
 - [ ] T077 Medir custo real das duas funções de IA, confirmar teto individual/global e ativar alertas em `docs/validation/ai-cost.md`; obter aprovação operacional antes de abrir IA real.
 - [ ] T078 Executar roteiro `quickstart.md`, testes técnicos SC-002, SC-004 a SC-006, restauração anterior a exclusões de cada escopo e pesquisa moderada SC-001, SC-003 e SC-007; registrar amostra, resultados e falhas em `docs/validation/release-evidence.md`.
-- [ ] T079 Atualizar `README.md` com configuração final, comandos reais, operação, rollback e limitações verificadas; bloquear liberação enquanto faltar gate de `security.md` ou evidência de CI em `docs/validation/release-evidence.md`.
+- [X] T079 Atualizar `README.md` com configuração final, comandos reais, operação, rollback e limitações verificadas; bloquear liberação enquanto faltar gate de `security.md` ou evidência de CI em `docs/validation/release-evidence.md`.
 
 **Checkpoint**: Liberação somente após evidências técnicas e aprovações de privacidade, catálogo e custo; nenhum checkbox representa aprovação presumida.
 

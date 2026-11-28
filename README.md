@@ -55,3 +55,9 @@ npm run build
 O roteiro completo das jornadas e gates de liberação está em [quickstart.md](specs/001-aprendizado-autodidata-idiomas/quickstart.md). Migrações são arquivos SQL versionados em `src/db/migrations/`; `db:migrate` aplica apenas arquivos novos e rejeita alterações em arquivos já aplicados. Nunca execute `drizzle-kit push` em produção.
 
 `npm run perf:local` repete um ensaio de 50 sessões temporárias e apaga as contas de teste ao final. Resultados e limites da medição estão em [performance.md](docs/validation/performance.md).
+
+## Operação, rollback e liberação
+
+Em cada implantação, aplique migrações novas com a credencial de migração e registre o commit publicado. O papel da aplicação não executa DDL. Para reverter código, recoloque o commit anterior da aplicação; as migrações não têm `down` automático. Para reverter dados, restaure um backup em ambiente isolado, reaplique todos os marcadores do ledger e valide o resultado antes de expor o serviço. Uma restauração diretamente no banco ativo pode reintroduzir dados excluídos.
+
+A liberação permanece bloqueada: faltam revisão jurídica do inventário e retenção, catálogo real licenciado, custo e alertas reais de IA, restauração isolada de backup e pesquisa moderada. O CI e os critérios SC-001 a SC-007 precisam de evidência final em [release-evidence.md](docs/validation/release-evidence.md). O catálogo local usa apenas fixtures fictícias, a IA real está desligada e a carga medida foi no servidor de desenvolvimento.
