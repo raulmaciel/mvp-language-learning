@@ -36,6 +36,8 @@ Em **Progresso**, o painel soma o tempo efetivo das sessões uma vez por registr
 
 Em **Privacidade**, confirme a senha para baixar um JSON dos dados pessoais ou excluir a conta. A prova de senha gera um token de uso único válido por cinco minutos e restrito à ação escolhida. A exportação não inclui senha, tokens de sessão nem tokens de verificação. A exclusão só é concluída depois de registrar o marcador no ledger externo, remover os dados ativos e confirmar o marcador. A restauração de backup anterior a exclusões ainda requer o replay operacional antes de liberar o serviço.
 
+Em telas pequenas, a navegação pode ser percorrida horizontalmente. O primeiro foco do teclado oferece um atalho para o conteúdo. Materiais de áudio curados exibem transcrição quando disponível; as práticas continuam mostrando uma mensagem de erro acessível se o registro falhar.
+
 Para verificar uma restauração, mantenha o ambiente restaurado isolado da aplicação e da rede pública, aplique as migrações e execute `./scripts/restore-verification.ps1 -RestoreId <identificador-do-backup> -IsolationConfirmed`. O comando relê todos os marcadores externos, inclusive os já concluídos, reaplica exclusões e retorna erro se o ledger falhar. Só reabra o serviço depois de registrar o resultado, conferir as contagens e aprovar a verificação operacional. Não execute o replay contra o banco ativo. `npm run privacy:purge` remove concessões e sessões expiradas, verificações vencidas, respostas e auditorias de IA antigas e limites de abuso fora da janela; agende-o em produção somente após aprovação dos prazos de retenção propostos.
 
 ## Verificações
