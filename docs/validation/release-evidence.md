@@ -18,7 +18,7 @@ No ambiente local com PostgreSQL, Mailpit e Moto ativos, `npm run typecheck`, `n
 | SC-006, painel igual ao histórico | Integração verificou correção de tempo, sessão interrompida e sessão próxima da virada do dia no fuso do perfil: 285 s no painel e 285 s no histórico, com duas concluídas e uma interrompida. E2E cobre painel móvel; faltam demais cenários de aceitação | Parcial |
 | SC-007, avaliação de adequação por 20 participantes | Sem pesquisa moderada | Pendente |
 | Exclusão após backup anterior | Ensaio sintético local executou backup/restore em bancos temporários e replay dos cinco escopos; falta backup operacional isolado, RPO/RTO e aprovação de reabertura | Parcial |
-| CI e build de produção | [Execução 46132571205](https://github.com/raulmaciel/mvp-language-learning/actions/runs/46132571205) aprovada: migração, tipos, lint, testes unitários, integração, segurança, build, auditoria crítica, Gitleaks e 9 E2E | Aprovado no commit `13f1f8c`; novo código ainda requer CI |
+| CI e build de produção | [Execução 46154076337](https://github.com/raulmaciel/mvp-language-learning/actions/runs/46154076337) aprovada: migração, tipos, lint, testes unitários, integração, segurança, build, auditoria crítica, Gitleaks e 9 E2E | Aprovado no commit `6c0c4ac` |
 
 ## Gates externos e operacionais
 
