@@ -181,15 +181,15 @@
 
 ### Tests for User Story 6
 
-- [ ] T064 [P] [US6] Escrever testes de contrato e agregação de painel, histórico e metas em `tests/integration/us6-progress.test.ts`.
-- [ ] T065 [P] [US6] Escrever fluxo móvel de ajuste de janela/meta e painel sem mensagens punitivas em `tests/e2e/us6-progress.spec.ts`.
+- [X] T064 [P] [US6] Escrever testes de contrato e agregação de painel, histórico e metas em `tests/integration/us6-progress.test.ts`.
+- [X] T065 [P] [US6] Escrever fluxo móvel de ajuste de janela/meta e painel sem mensagens punitivas em `tests/e2e/us6-progress.spec.ts`.
 
 ### Implementation for User Story 6
 
-- [ ] T066 [US6] Criar esquema de metas em `src/db/schema/goals.ts` e `src/db/migrations/0009_goals.sql`; aplicar `data-model.md: learner_goal.user_id`, `learner_goal.target_minutes_week`, `learner_goal.target_sessions_week`; incluir `learner_goal.id`, `learner_goal.updated_at` de `data-model.md`.
-- [ ] T067 [US6] Implementar agregações por dia, semana e habilidade a partir de sessões reais e revisões, sem duplicar tempo, em `src/modules/progress/service.ts`.
-- [ ] T068 [US6] Expor painel e metas protegidos em `src/app/api/v1/me/progress/route.ts` e `src/app/api/v1/me/goals/route.ts`.
-- [ ] T069 [US6] Criar painel móvel com sessões, itens, revisões e metas ajustáveis em `src/app/(app)/progress/page.tsx`, incluindo estados vazios.
+- [X] T066 [US6] Criar esquema de metas em `src/db/schema/goals.ts` e `src/db/migrations/0009_goals.sql`; aplicar `data-model.md: learner_goal.user_id`, `learner_goal.target_minutes_week`, `learner_goal.target_sessions_week`; incluir `learner_goal.id`, `learner_goal.updated_at` de `data-model.md`.
+- [X] T067 [US6] Implementar agregações por dia, semana e habilidade a partir de sessões reais e revisões, sem duplicar tempo, em `src/modules/progress/service.ts`.
+- [X] T068 [US6] Expor painel e metas protegidos em `src/app/api/v1/me/progress/route.ts` e `src/app/api/v1/me/goals/route.ts`.
+- [X] T069 [US6] Criar painel móvel com sessões, itens, revisões e metas ajustáveis em `src/app/(app)/progress/page.tsx`, incluindo estados vazios.
 
 **Checkpoint**: SC-006 confere painel com histórico; alterações de rotina afetam sugestões futuras, não sessões antigas.
 

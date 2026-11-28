@@ -28,6 +28,8 @@ Em **Leitura** e **Escuta**, selecione um material curado ou link pessoal, regis
 
 A **Ajuda opcional da IA** começa desativada (`AI_MODE=disabled`). Para habilitá-la em um ambiente aprovado, configure `AI_API_KEY`, `AI_MODEL` e os preços verificados por milhão de tokens de entrada e saída; o servidor usa a API Responses sem armazenamento no provedor (`store: false`). Cada pedido reserva custo antes da chamada, respeitando inicialmente 10 pedidos por pessoa ao dia e US$ 25 por mês no total. Respostas para repetição idempotente ficam no banco por até 30 dias e exigem limpeza periódica; auditoria não guarda prompts nem textos. A abertura real depende da validação operacional de custo e privacidade.
 
+Em **Progresso**, o painel soma o tempo efetivo das sessões uma vez por registro, separa habilidades e apresenta totais por dia e semana no fuso do perfil. Mostra atividades concluídas, itens em estudo, revisões pendentes e histórico de sessões. Metas semanais podem ser ajustadas sem alterar o histórico; em **Perfil**, também é possível atualizar a duração de uma janela existente.
+
 ## Verificações
 
 ```powershell
