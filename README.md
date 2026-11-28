@@ -26,6 +26,8 @@ Em **Escrita**, um texto livre ou desafio opcional cria a primeira versão. Cada
 
 Em **Leitura** e **Escuta**, selecione um material curado ou link pessoal, registre a sessão com compreensão e dificuldade e salve palavras ou chunks com contexto. A leitura oferece perguntas genéricas opcionais quando restarem pelo menos dois minutos. Em **Fala**, o shadowing exige áudio publicado para esse fim; a gravação da própria voz é opcional e permanece no dispositivo. Negar acesso ao microfone não impede concluir a prática. Os materiais do catálogo de teste são fictícios e não trazem arquivos de áudio reais.
 
+A **Ajuda opcional da IA** começa desativada (`AI_MODE=disabled`). Para habilitá-la em um ambiente aprovado, configure `AI_API_KEY`, `AI_MODEL` e os preços verificados por milhão de tokens de entrada e saída; o servidor usa a API Responses sem armazenamento no provedor (`store: false`). Cada pedido reserva custo antes da chamada, respeitando inicialmente 10 pedidos por pessoa ao dia e US$ 25 por mês no total. Respostas para repetição idempotente ficam no banco por até 30 dias e exigem limpeza periódica; auditoria não guarda prompts nem textos. A abertura real depende da validação operacional de custo e privacidade.
+
 ## Verificações
 
 ```powershell

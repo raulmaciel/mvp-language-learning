@@ -2,6 +2,7 @@ import "@/shared/server-only";
 import { z } from "zod";
 
 const httpsUrl = z.string().url().refine((value) => new URL(value).protocol === "https:");
+const optionalPrice = z.preprocess((value) => value === "" ? undefined : value, z.coerce.number().positive().optional());
 const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   DATABASE_URL: z.string().startsWith("postgresql://"),
@@ -14,6 +15,10 @@ const schema = z.object({
   AI_MODE: z.enum(["disabled", "enabled"]).default("disabled"),
   AI_API_KEY: z.string().optional(),
   AI_MODEL: z.string().optional(),
+  AI_INPUT_USD_PER_MILLION: optionalPrice,
+  AI_OUTPUT_USD_PER_MILLION: optionalPrice,
+  AI_DAILY_LIMIT: z.coerce.number().int().min(1).max(100).default(10),
+  AI_MONTHLY_BUDGET_MICRO_USD: z.coerce.number().int().min(1).default(25_000_000),
   DELETION_LEDGER_MODE: z.enum(["disabled", "s3"]).default("disabled"),
   DELETION_LEDGER_BUCKET: z.string().optional(),
   DELETION_LEDGER_REGION: z.string().optional(),
@@ -36,7 +41,7 @@ const schema = z.object({
     if (value.DELETION_LEDGER_MODE !== "s3") context.addIssue({ code: "custom", path: ["DELETION_LEDGER_MODE"], message: "External ledger required" });
   }
   if (value.DELETION_LEDGER_MODE === "s3" && (!value.DELETION_LEDGER_BUCKET || !value.DELETION_LEDGER_REGION)) context.addIssue({ code: "custom", path: ["DELETION_LEDGER_BUCKET"], message: "Bucket and region required" });
-  if (value.AI_MODE === "enabled" && (!value.AI_API_KEY || !value.AI_MODEL)) context.addIssue({ code: "custom", path: ["AI_API_KEY"], message: "AI provider configuration required" });
+  if (value.AI_MODE === "enabled" && (!value.AI_API_KEY || !value.AI_MODEL || !value.AI_INPUT_USD_PER_MILLION || !value.AI_OUTPUT_USD_PER_MILLION)) context.addIssue({ code: "custom", path: ["AI_API_KEY"], message: "AI provider and verified pricing required" });
   if (value.DELETION_LEDGER_ENDPOINT) {
     try {
       const endpoint = new URL(value.DELETION_LEDGER_ENDPOINT);

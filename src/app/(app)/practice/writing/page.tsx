@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import AIHelp from "../ai-help";
 
 type Version = { id: string; versionNumber: number; body: string; createdAt: string };
 type Writing = { id: string; prompt?: string; topic?: string; versions: Version[] };
@@ -54,6 +55,7 @@ export default function WritingPage() {
     <section className="card"><h2>{selected ? "Reescrever texto" : "Novo texto"}</h2><label htmlFor="writing-prompt">Desafio opcional</label><input id="writing-prompt" value={prompt} onChange={(event) => setPrompt(event.target.value)} maxLength={500} disabled={Boolean(selected)}/><label htmlFor="writing-topic">Tema opcional</label><input id="writing-topic" value={topic} onChange={(event) => setTopic(event.target.value)} maxLength={80} disabled={Boolean(selected)}/><label htmlFor="writing-body">Seu texto</label><textarea id="writing-body" value={draft} onChange={(event) => setDraft(event.target.value)} maxLength={10000} rows={10}/><div className="actions"><button disabled={busy || !draft.trim()} onClick={() => void save()}>{busy ? "Salvando…" : "Salvar versão"}</button>{selected && <button onClick={() => void remove()}>Excluir texto</button>}</div></section>
     {selected && <section className="card"><h2>Versões anteriores</h2><ol>{selected.versions.map((version) => <li key={version.id}><strong>Versão {version.versionNumber}</strong> · {new Date(version.createdAt).toLocaleString("pt-BR")}<p>{version.body}</p></li>)}</ol></section>}
     <section className="card"><h2>Ideias do seu vocabulário</h2><p className="muted">Você pode usar qualquer item abaixo na escrita. Eles são sugestões, não tarefas.</p>{items.length === 0 ? <p className="muted">Salve palavras ou chunks em Itens para receber sugestões aqui.</p> : <ul>{items.map((item) => <li key={item.id}>{item.expression}</li>)}</ul>}</section>
+    <AIHelp writingVersionId={selected?.versions.at(-1)?.id} onUseSuggestion={(suggestion) => setDraft((current) => `${current}${current ? "\n" : ""}${suggestion}`)}/>
     {message && <p role="status" className="status">{message}</p>}
   </main>;
 }

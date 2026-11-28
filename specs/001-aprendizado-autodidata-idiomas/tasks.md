@@ -155,19 +155,19 @@
 
 ### Tests for User Story 5
 
-- [ ] T054 [P] [US5] Escrever testes de contrato de `/me/ai/quota`, explicações, feedback e erros conforme `contracts/openapi.yaml` em `tests/integration/us5-ai-contracts.test.ts`.
-- [ ] T055 [P] [US5] Escrever testes de concorrência, idempotência, orçamento, timeout, segredo ausente e ausência de prompt nos logs em `tests/security/us5-ai-abuse.test.ts`.
-- [ ] T056 [P] [US5] Escrever fluxo móvel de explicação, sugestão editável e continuidade sem IA em `tests/e2e/us5-ai.spec.ts`.
+- [X] T054 [P] [US5] Escrever testes de contrato de `/me/ai/quota`, explicações, feedback e erros conforme `contracts/openapi.yaml` em `tests/integration/us5-ai-contracts.test.ts`.
+- [X] T055 [P] [US5] Escrever testes de concorrência, idempotência, orçamento, timeout, segredo ausente e ausência de prompt nos logs em `tests/security/us5-ai-abuse.test.ts`.
+- [X] T056 [P] [US5] Escrever fluxo móvel de explicação, sugestão editável e continuidade sem IA em `tests/e2e/us5-ai.spec.ts`.
 
 ### Implementation for User Story 5
 
-- [ ] T057 [US5] Criar tabelas de cota e auditoria mínima em `src/db/schema/ai.ts` e `src/db/migrations/0008_ai_usage.sql`; aplicar `data-model.md: ai_usage_daily.user_id`, `ai_usage_daily.local_date`, `ai_usage_daily.request_count`, `ai_usage_daily.reserved_cost_micro_usd`, `ai_usage_daily.actual_cost_micro_usd`, `ai_usage_monthly.month_utc`, `ai_usage_monthly.reserved_cost_micro_usd`, `ai_usage_monthly.actual_cost_micro_usd`, `ai_request_audit.user_id`, `ai_request_audit.idempotency_key`, `ai_request_audit.purpose`, `ai_request_audit.provider_code`, `ai_request_audit.model_code`, `ai_request_audit.status`, `ai_request_audit.input_tokens`, `ai_request_audit.output_tokens`, `ai_request_audit.estimated_cost_micro_usd`; incluir `ai_usage_daily.updated_at`, `ai_usage_monthly.updated_at`, `ai_request_audit.id`, `ai_request_audit.created_at` de `data-model.md`.
-- [ ] T058 [US5] Definir interface interna `AIProvider` e validação de resposta de explicação/feedback em `src/modules/ai/provider.ts`, isolando SDK e limitando dados enviados.
-- [ ] T059 [US5] Implementar adaptador inicial configurável, timeout, erro seguro e saída validada em `src/modules/ai/providers/openai.ts`; chave permanece só no servidor e texto não entra em logs.
-- [ ] T060 [US5] Implementar reserva atômica, acerto e consulta de saldo com teto inicial de 10 pedidos/dia e US$ 25/mês em `src/modules/ai/quota.ts`; distinguir cota individual, orçamento global e indisponibilidade.
-- [ ] T061 [US5] Implementar serviço de explicações de palavra, chunk e gramática e sugestões de escrita que não alteram o original em `src/modules/ai/service.ts`.
-- [ ] T062 [US5] Expor saldo, explicação e feedback com Idempotency-Key e validação de posse em `src/app/api/v1/me/ai/quota/route.ts`, `src/app/api/v1/me/ai/explanations/route.ts` e `src/app/api/v1/me/ai/writing-feedback/route.ts`.
-- [ ] T063 [US5] Criar componentes de aviso de compartilhamento, saldo, motivo de bloqueio, incerteza e aceitação opcional em `src/app/(app)/practice/ai-help.tsx`.
+- [X] T057 [US5] Criar tabelas de cota e auditoria mínima em `src/db/schema/ai.ts` e `src/db/migrations/0008_ai_usage.sql`; aplicar `data-model.md: ai_usage_daily.user_id`, `ai_usage_daily.local_date`, `ai_usage_daily.request_count`, `ai_usage_daily.reserved_cost_micro_usd`, `ai_usage_daily.actual_cost_micro_usd`, `ai_usage_monthly.month_utc`, `ai_usage_monthly.reserved_cost_micro_usd`, `ai_usage_monthly.actual_cost_micro_usd`, `ai_request_audit.user_id`, `ai_request_audit.idempotency_key`, `ai_request_audit.purpose`, `ai_request_audit.provider_code`, `ai_request_audit.model_code`, `ai_request_audit.status`, `ai_request_audit.input_tokens`, `ai_request_audit.output_tokens`, `ai_request_audit.estimated_cost_micro_usd`; incluir `ai_usage_daily.updated_at`, `ai_usage_monthly.updated_at`, `ai_request_audit.id`, `ai_request_audit.created_at` de `data-model.md`.
+- [X] T058 [US5] Definir interface interna `AIProvider` e validação de resposta de explicação/feedback em `src/modules/ai/provider.ts`, isolando SDK e limitando dados enviados.
+- [X] T059 [US5] Implementar adaptador inicial configurável, timeout, erro seguro e saída validada em `src/modules/ai/providers/openai.ts`; chave permanece só no servidor e texto não entra em logs.
+- [X] T060 [US5] Implementar reserva atômica, acerto e consulta de saldo com teto inicial de 10 pedidos/dia e US$ 25/mês em `src/modules/ai/quota.ts`; distinguir cota individual, orçamento global e indisponibilidade.
+- [X] T061 [US5] Implementar serviço de explicações de palavra, chunk e gramática e sugestões de escrita que não alteram o original em `src/modules/ai/service.ts`.
+- [X] T062 [US5] Expor saldo, explicação e feedback com Idempotency-Key e validação de posse em `src/app/api/v1/me/ai/quota/route.ts`, `src/app/api/v1/me/ai/explanations/route.ts` e `src/app/api/v1/me/ai/writing-feedback/route.ts`.
+- [X] T063 [US5] Criar componentes de aviso de compartilhamento, saldo, motivo de bloqueio, incerteza e aceitação opcional em `src/app/(app)/practice/ai-help.tsx`.
 
 **Checkpoint**: IA pode falhar ou ser suspensa sem bloquear estudo, texto ou progresso.
 
