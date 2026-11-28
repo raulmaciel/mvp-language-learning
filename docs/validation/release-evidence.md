@@ -16,7 +16,7 @@ No ambiente local com PostgreSQL, Mailpit e Moto ativos, foram executados `npm r
 | SC-006, painel igual ao histórico | Integração de tempo concluído/interrompido e E2E de painel; faltam todos os cenários de aceitação | Parcial |
 | SC-007, avaliação de adequação por 20 participantes | Sem pesquisa moderada | Pendente |
 | Exclusão após backup anterior | Teste de segurança simula dados restaurados para conta, sessão, material, item e texto, inclusive marcador concluído; falta PITR/backup real isolado | Parcial |
-| CI e build de produção | O checkout completo corrigiu o Gitleaks; o novo CI passou por build, auditoria e varredura, mas encontrou corrida no E2E de metas. Correção em validação; aguardar CI verde | Pendente |
+| CI e build de produção | [Execução 46131448896](https://github.com/raulmaciel/mvp-language-learning/actions/runs/46131448896) aprovada: migração, tipos, lint, testes unitários, integração, segurança, build, auditoria crítica, Gitleaks e 9 E2E | Aprovado no commit `e5e5a33` |
 
 ## Gates externos e operacionais
 
