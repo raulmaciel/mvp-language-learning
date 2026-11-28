@@ -129,19 +129,19 @@
 
 ### Tests for User Story 4
 
-- [ ] T044 [P] [US4] Escrever testes de contrato e integração de escrita/versionamento idempotente, conflito de mesma chave com corpo diferente, exclusão de texto e registros por habilidade em `tests/integration/us4-practice.test.ts`.
+- [X] T044 [P] [US4] Escrever testes de contrato e integração de escrita/versionamento idempotente, conflito de mesma chave com corpo diferente, exclusão de texto e registros por habilidade em `tests/integration/us4-practice.test.ts`.
 - [ ] T045 [P] [US4] Escrever testes móveis de áudio repetível, microfone negado, perguntas genéricas de leitura com 2 minutos restantes, escrita com falha de rede e sugestão opcional de item salvo em `tests/e2e/us4-skills.spec.ts`.
 - [ ] T046 [P] [US4] Escrever verificação de cobertura de quatro habilidades nos quatro níveis em `tests/integration/us4-level-coverage.test.ts`.
 
 ### Implementation for User Story 4
 
-- [ ] T047 [US4] Criar esquema de escrita e relação sessão–item em `src/db/schema/practice.ts` e `src/db/migrations/0007_practice.sql`; aplicar `data-model.md: writing_document.user_id`, `writing_document.prompt`, `writing_document.topic`, `writing_document.create_idempotency_key`, `writing_document.deleted_at`, `writing_version.document_id`, `writing_version.user_id`, `writing_version.body`, `writing_version.version_number`, `writing_version.idempotency_key`, `session_item.session_id`, `session_item.study_item_id`, `session_item.role`; incluir `writing_document.id`, `writing_document.created_at`, `writing_document.updated_at`, `writing_version.id`, `writing_version.created_at` de `data-model.md`.
+- [X] T047 [US4] Criar esquema de escrita e relação sessão–item em `src/db/schema/practice.ts` e `src/db/migrations/0007_practice.sql`; aplicar `data-model.md: writing_document.user_id`, `writing_document.prompt`, `writing_document.topic`, `writing_document.create_idempotency_key`, `writing_document.deleted_at`, `writing_version.document_id`, `writing_version.user_id`, `writing_version.body`, `writing_version.version_number`, `writing_version.idempotency_key`, `session_item.session_id`, `session_item.study_item_id`, `session_item.role`; incluir `writing_document.id`, `writing_document.created_at`, `writing_document.updated_at`, `writing_version.id`, `writing_version.created_at` de `data-model.md`.
 - [ ] T048 [US4] Implementar registro de leitura/escuta, tempo por habilidade e sugestão opcional de itens salvos para fala/escrita em `src/modules/practice/activities.ts`.
-- [ ] T049 [US4] Implementar criação, versionamento imutável e exclusão de escrita em `src/modules/practice/writing.ts`; mesma chave e corpo retornam documento/versão existente, corpo diferente com mesma chave gera conflito, e exclusão confirma marcador em `src/modules/privacy/deletion-ledger.ts`.
-- [ ] T050 [US4] Expor textos, versões e exclusão protegidos com Idempotency-Key nos POST em `src/app/api/v1/me/writings/route.ts`, `src/app/api/v1/me/writings/[writingId]/versions/route.ts` e `src/app/api/v1/me/writings/[writingId]/route.ts`.
+- [X] T049 [US4] Implementar criação, versionamento imutável e exclusão de escrita em `src/modules/practice/writing.ts`; mesma chave e corpo retornam documento/versão existente, corpo diferente com mesma chave gera conflito, e exclusão confirma marcador em `src/modules/privacy/deletion-ledger.ts`.
+- [X] T050 [US4] Expor textos, versões e exclusão protegidos com Idempotency-Key nos POST em `src/app/api/v1/me/writings/route.ts`, `src/app/api/v1/me/writings/[writingId]/versions/route.ts` e `src/app/api/v1/me/writings/[writingId]/route.ts`.
 - [ ] T051 [US4] Criar interfaces móveis de leitura e escuta com conclusão, repetição, avaliação e perguntas genéricas opcionais após leitura quando restarem 2 minutos em `src/app/(app)/practice/reading/page.tsx` e `src/app/(app)/practice/listening/page.tsx`.
 - [ ] T052 [US4] Criar shadowing com áudio autorizado, repetição livre, gravação local opcional e alternativa sem microfone em `src/app/(app)/practice/speaking/page.tsx`; não enviar gravações ao servidor.
-- [ ] T053 [US4] Criar editor de escrita com versões, estado de salvamento e itens salvos sugeridos sem obrigação em `src/app/(app)/practice/writing/page.tsx`.
+- [X] T053 [US4] Criar editor de escrita com versões, estado de salvamento e itens salvos sugeridos sem obrigação em `src/app/(app)/practice/writing/page.tsx`.
 
 **Checkpoint**: As quatro habilidades são exercitáveis sem IA; áudio e gravação respeitam permissão e direitos.
 

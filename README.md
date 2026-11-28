@@ -22,6 +22,8 @@ Em **Conteúdo**, é possível registrar links externos sem baixar a obra e cons
 
 Em **Revisões**, escolha um item salvo para criar um cartão. A fila mostra cartões vencidos; a opção de revisão manual permite praticar antes do vencimento sem alterar a data agendada. As respostas Novamente, Difícil, Bom e Fácil usam intervalos determinísticos de 1, 3, 7, 14 ou 30 dias. O histórico mostra a data anterior e a próxima data, inclusive para práticas manuais.
 
+Em **Escrita**, um texto livre ou desafio opcional cria a primeira versão. Cada novo salvamento guarda outra versão sem substituir as anteriores. Em falha de rede, o editor mantém o rascunho e permite repetir o mesmo pedido. Itens salvos aparecem como sugestões opcionais. A exclusão depende do ledger externo.
+
 ## Verificações
 
 ```powershell
