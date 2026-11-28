@@ -16,7 +16,7 @@ No ambiente local com PostgreSQL, Mailpit e Moto ativos, foram executados `npm r
 | SC-006, painel igual ao histórico | Integração de tempo concluído/interrompido e E2E de painel; faltam todos os cenários de aceitação | Parcial |
 | SC-007, avaliação de adequação por 20 participantes | Sem pesquisa moderada | Pendente |
 | Exclusão após backup anterior | Teste de segurança simula dados restaurados para conta, sessão, material, item e texto, inclusive marcador concluído; falta PITR/backup real isolado | Parcial |
-| CI e build de produção | O PR teve falha no passo Gitleaks por checkout raso; correção preparada com histórico completo. Aguardar novo CI verde | Pendente |
+| CI e build de produção | O checkout completo corrigiu o Gitleaks; o novo CI passou por build, auditoria e varredura, mas encontrou corrida no E2E de metas. Correção em validação; aguardar CI verde | Pendente |
 
 ## Gates externos e operacionais
 

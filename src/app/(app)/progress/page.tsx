@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 
 type Progress = { totalSeconds: number; secondsBySkill: Record<"reading" | "listening" | "speaking" | "writing", number>; completedActivities: number; dueReviews: number; itemsInStudy: number; daily: Array<{ date: string; seconds: number }>; weekly: Array<{ week: string; seconds: number }>; reviews: { scheduled: number; manual: number } };
@@ -19,6 +19,7 @@ export default function ProgressPage() {
   const [cursor, setCursor] = useState<string>();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const goalsRequestStarted = useRef(false);
   const loadProgress = useCallback(async () => {
     const response = await fetch(`/api/v1/me/progress?from=${from}&to=${to}`, { cache: "no-store" });
     if (response.ok) setProgress(await response.json()); else setMessage("Confira o intervalo de datas.");
@@ -35,11 +36,21 @@ export default function ProgressPage() {
     void load();
   }, [loadProgress]);
   useEffect(() => {
-    async function load() {
-      await Promise.all([loadSessions(), fetch("/api/v1/me/goals", { cache: "no-store" }).then(async (response) => { if (response.ok) setGoals(await response.json()); setGoalsLoaded(true); })]);
-    }
+    async function load() { await loadSessions(); }
     void load();
   }, [loadSessions]);
+  useEffect(() => {
+    if (goalsRequestStarted.current) return;
+    goalsRequestStarted.current = true;
+    async function loadGoals() {
+      try {
+        const response = await fetch("/api/v1/me/goals", { cache: "no-store" });
+        if (response.ok) setGoals(await response.json()); else setMessage("Não foi possível carregar as metas.");
+      } catch { setMessage("Falha de rede ao carregar as metas."); }
+      finally { setGoalsLoaded(true); }
+    }
+    void loadGoals();
+  }, []);
   async function saveGoals() {
     setBusy(true); setMessage("");
     const response = await fetch("/api/v1/me/goals", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(goals) });
