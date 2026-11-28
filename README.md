@@ -18,7 +18,7 @@ Abra `http://localhost:3000`, crie uma conta e confirme o email no Mailpit. Entr
 
 O teste E2E usa Chrome instalado localmente; no CI usa Chromium do Playwright. Execute `npm run test:e2e` com banco e Mailpit ativos.
 
-O catálogo curado usa `/api/v1/materials` e `/api/v1/lexicon` para consultas autenticadas com filtros e paginação. Publicação é feita apenas pelo serviço de domínio para `catalog_admin`, após validação de fonte, acesso e direitos de reprodução. `src/db/seeds/catalog-fixtures.ts` gera conteúdo fictício para testes de cobertura; não publica obras reais.
+O catálogo curado usa `/api/v1/materials` e `/api/v1/lexicon` para consultas autenticadas com filtros e paginação. Publicação é feita apenas pelo serviço de domínio para `catalog_admin`, após validação de fonte, acesso e direitos de reprodução. `src/db/seeds/catalog-fixtures.ts` gera conteúdo fictício para testes de cobertura; não publica obras reais. Os [32 slots candidatos e suas pendências de direitos](docs/catalog-rights.md) aguardam revisão individual e aprovação de publicação, assim como as 160 entradas lexicais reais.
 
 O serviço `ledger` do Compose usa Moto, um emulador S3 efêmero apenas para testes locais; seus marcadores não sobrevivem à recriação do contêiner. Para produção, configure um bucket S3 privado e persistente separado do backup do banco, com criptografia e permissão restrita de leitura, listagem e escrita. Nunca use o bucket de dados restaurado com o PostgreSQL.
 
