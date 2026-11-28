@@ -24,6 +24,8 @@ Em **Revisões**, escolha um item salvo para criar um cartão. A fila mostra car
 
 Em **Escrita**, um texto livre ou desafio opcional cria a primeira versão. Cada novo salvamento guarda outra versão sem substituir as anteriores. Em falha de rede, o editor mantém o rascunho e permite repetir o mesmo pedido. Itens salvos aparecem como sugestões opcionais. A exclusão depende do ledger externo.
 
+Em **Leitura** e **Escuta**, selecione um material curado ou link pessoal, registre a sessão com compreensão e dificuldade e salve palavras ou chunks com contexto. A leitura oferece perguntas genéricas opcionais quando restarem pelo menos dois minutos. Em **Fala**, o shadowing exige áudio publicado para esse fim; a gravação da própria voz é opcional e permanece no dispositivo. Negar acesso ao microfone não impede concluir a prática. Os materiais do catálogo de teste são fictícios e não trazem arquivos de áudio reais.
+
 ## Verificações
 
 ```powershell

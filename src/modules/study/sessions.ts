@@ -5,6 +5,8 @@ import { z } from "zod";
 import { db } from "@/db/client";
 import { studySession } from "@/db/schema/study";
 import { material } from "@/db/schema/content";
+import { learnerMaterial } from "@/db/schema/learner-content";
+import { compatibleMaterial } from "@/modules/practice/activities";
 import { getWindow } from "@/modules/profile/service";
 import { deletionLedger } from "@/modules/privacy/deletion-ledger";
 import { PublicError } from "@/shared/http";
@@ -15,7 +17,8 @@ export const startSessionInput = z.strictObject({
   estimatedMinutes: z.number().int().min(1).max(180),
   windowId: z.uuid().optional(),
   materialId: z.uuid().optional(),
-});
+  learnerMaterialId: z.uuid().optional(),
+}).refine((value) => !(value.materialId && value.learnerMaterialId));
 export const updateSessionInput = z.strictObject({
   state: z.enum(["completed", "interrupted"]),
   actualSeconds: z.number().int().min(0).max(10800),
@@ -41,10 +44,14 @@ function toSession(row: typeof studySession.$inferSelect) {
 
 export async function startSession(userId: string, input: StartSessionInput) {
   if (input.materialId) {
-    const [selected] = await db.select({ kind: material.kind, estimatedMinutes: material.estimatedMinutes }).from(material).where(and(eq(material.id, input.materialId), eq(material.available, true))).limit(1);
+    const [selected] = await db.select({ kind: material.kind, estimatedMinutes: material.estimatedMinutes, supportsShadowing: material.supportsShadowing }).from(material).where(and(eq(material.id, input.materialId), eq(material.available, true))).limit(1);
     if (!selected) throw new PublicError("MATERIAL_NOT_AVAILABLE", 404);
-    const compatible = selected.kind === "short_text" ? input.skill === "reading" : selected.kind === "external" ? input.skill === "reading" || input.skill === "listening" : input.skill === "listening";
-    if (!compatible || input.estimatedMinutes > selected.estimatedMinutes) throw new PublicError("INVALID_INPUT", 400);
+    if (!compatibleMaterial(selected, input.skill) || input.estimatedMinutes > selected.estimatedMinutes) throw new PublicError("INVALID_INPUT", 400);
+  }
+  if (input.learnerMaterialId) {
+    const [selected] = await db.select({ id: learnerMaterial.id }).from(learnerMaterial).where(and(eq(learnerMaterial.id, input.learnerMaterialId), eq(learnerMaterial.userId, userId))).limit(1);
+    if (!selected) throw new PublicError("NOT_FOUND", 404);
+    if (input.skill !== "reading" && input.skill !== "listening") throw new PublicError("INVALID_INPUT", 400);
   }
   if (input.windowId) {
     const window = await getWindow(userId, input.windowId);
@@ -53,7 +60,7 @@ export async function startSession(userId: string, input: StartSessionInput) {
     if (!required) throw new PublicError("INVALID_INPUT", 400);
   }
   const [row] = await db.insert(studySession).values({
-    id: randomUUID(), userId, availabilityWindowId: input.windowId ?? null, materialId: input.materialId ?? null, activityKind: input.activityKind,
+    id: randomUUID(), userId, availabilityWindowId: input.windowId ?? null, materialId: input.materialId ?? null, learnerMaterialId: input.learnerMaterialId ?? null, activityKind: input.activityKind,
     skill: input.skill, estimatedMinutes: input.estimatedMinutes,
   }).returning();
   return toSession(row);

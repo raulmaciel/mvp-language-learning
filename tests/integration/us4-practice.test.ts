@@ -18,6 +18,24 @@ beforeAll(async () => {
 afterAll(async () => { if (pool) await pool.query("DELETE FROM auth_user WHERE id = ANY($1)", [[userId, otherId]]); });
 
 describe("US4 writing contracts", () => {
+  it("registers actual time by skill and limits personal material ownership", async () => {
+    const sessions = await import("@/app/api/v1/me/sessions/route");
+    const session = await import("@/app/api/v1/me/sessions/[sessionId]/route");
+    const materialId = randomUUID();
+    await pool.query("INSERT INTO learner_material(id,user_id,external_url,external_title) VALUES($1,$2,'https://example.com/story','Story')", [materialId, userId]);
+    for (const skill of ["reading", "listening"] as const) {
+      const response = await sessions.POST(post("/sessions", { activityKind: skill, skill, estimatedMinutes: 5, learnerMaterialId: materialId }, randomUUID()));
+      expect(response.status).toBe(201);
+      const created = await response.json();
+      expect(created).toMatchObject({ skill, learnerMaterialId: materialId });
+      const updated = await session.PATCH(new Request(`http://localhost:3000/api/v1/me/sessions/${created.id}`, { method: "PATCH", headers: { origin: "http://localhost:3000", "content-type": "application/json" }, body: JSON.stringify({ state: "completed", actualSeconds: 120, comprehension: 4, difficulty: 2 }) }), { params: Promise.resolve({ sessionId: created.id }) });
+      expect(updated.status).toBe(200);
+      expect(await updated.json()).toMatchObject({ actualSeconds: 120, comprehension: 4, difficulty: 2 });
+    }
+    state.userId = otherId;
+    expect((await sessions.POST(post("/sessions", { activityKind: "reading", skill: "reading", estimatedMinutes: 5, learnerMaterialId: materialId }, randomUUID()))).status).toBe(404);
+    state.userId = userId;
+  });
   it("creates and versions immutably, replays equal requests, rejects key conflicts and isolates deletion", async () => {
     const writings = await import("@/app/api/v1/me/writings/route");
     const versions = await import("@/app/api/v1/me/writings/[writingId]/versions/route");
