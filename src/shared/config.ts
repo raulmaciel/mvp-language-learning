@@ -37,7 +37,13 @@ const schema = z.object({
   }
   if (value.DELETION_LEDGER_MODE === "s3" && (!value.DELETION_LEDGER_BUCKET || !value.DELETION_LEDGER_REGION)) context.addIssue({ code: "custom", path: ["DELETION_LEDGER_BUCKET"], message: "Bucket and region required" });
   if (value.AI_MODE === "enabled" && (!value.AI_API_KEY || !value.AI_MODEL)) context.addIssue({ code: "custom", path: ["AI_API_KEY"], message: "AI provider configuration required" });
-  if (value.DELETION_LEDGER_ENDPOINT && !httpsUrl.safeParse(value.DELETION_LEDGER_ENDPOINT).success) context.addIssue({ code: "custom", path: ["DELETION_LEDGER_ENDPOINT"], message: "HTTPS required" });
+  if (value.DELETION_LEDGER_ENDPOINT) {
+    try {
+      const endpoint = new URL(value.DELETION_LEDGER_ENDPOINT);
+      const local = value.NODE_ENV !== "production" && endpoint.protocol === "http:" && ["localhost", "127.0.0.1"].includes(endpoint.hostname);
+      if (!httpsUrl.safeParse(value.DELETION_LEDGER_ENDPOINT).success && !local) throw new Error();
+    } catch { context.addIssue({ code: "custom", path: ["DELETION_LEDGER_ENDPOINT"], message: "HTTPS or local development endpoint required" }); }
+  }
 });
 
 export type ServerConfig = z.infer<typeof schema> & { trustedOrigins: string[] };

@@ -16,7 +16,8 @@
     "test:integration": "vitest run tests/integration",
     "test:security": "vitest run tests/security",
     "test:e2e": "playwright test",
-    "db:migrate": "tsx scripts/migrate.ts"
+    "db:migrate": "tsx scripts/migrate.ts",
+    "ledger:prepare": "tsx scripts/prepare-ledger.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.940.0",

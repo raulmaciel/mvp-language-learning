@@ -6,9 +6,9 @@ MVP em Next.js, TypeScript e PostgreSQL. A primeira jornada permite criar um per
 
 1. Instale Node.js 24 LTS, npm e Docker com o daemon ativo.
 2. Copie `.env.example` para `.env.local` e substitua os valores de desenvolvimento se necessário. Os valores do exemplo são locais e não devem ser usados em produção.
-3. Execute `npm ci` e `docker compose up -d db mail`.
+3. Execute `npm ci` e `docker compose up -d db mail ledger`.
 4. Execute `npm run db:migrate`. O script carrega `.env.local` e usa a credencial de migração. A aplicação usa somente `DATABASE_URL`, com o papel sem DDL.
-5. Execute `npm run dev`. O Mailpit de desenvolvimento abre em `http://127.0.0.1:8025`.
+5. Execute `npm run ledger:prepare` para criar o bucket local de testes e depois `npm run dev`. O Mailpit de desenvolvimento abre em `http://127.0.0.1:8025`.
 
 Abra `http://localhost:3000`, crie uma conta e confirme o email no Mailpit. Entre, salve nível, objetivo e interesses em **Perfil**, e escolha uma duração em **Estudar**. A sugestão inicial é uma instrução fixa de escrita ligada ao primeiro interesse. A tela mostra o tempo efetivo acumulado ao interromper e retomar. O rascunho escrito nesta primeira jornada fica apenas na página; persistência da produção escrita pertence à jornada de prática posterior.
 
@@ -16,7 +16,9 @@ O teste E2E usa Chrome instalado localmente; no CI usa Chromium do Playwright. E
 
 O catálogo curado usa `/api/v1/materials` e `/api/v1/lexicon` para consultas autenticadas com filtros e paginação. Publicação é feita apenas pelo serviço de domínio para `catalog_admin`, após validação de fonte, acesso e direitos de reprodução. `src/db/seeds/catalog-fixtures.ts` gera conteúdo fictício para testes de cobertura; não publica obras reais.
 
-As exclusões pessoais permanecem indisponíveis enquanto `DELETION_LEDGER_MODE=disabled`. Para habilitá-las, configure um bucket privado separado do backup do banco, com criptografia e permissão restrita de leitura, listagem e escrita. Nunca use o bucket de dados restaurado com o PostgreSQL.
+O serviço `ledger` do Compose usa Moto, um emulador S3 efêmero apenas para testes locais; seus marcadores não sobrevivem à recriação do contêiner. Para produção, configure um bucket S3 privado e persistente separado do backup do banco, com criptografia e permissão restrita de leitura, listagem e escrita. Nunca use o bucket de dados restaurado com o PostgreSQL.
+
+Em **Conteúdo**, é possível registrar links externos sem baixar a obra e consultar o catálogo curado quando houver materiais publicados com direitos revisados. Em **Itens**, a mesma expressão normalizada reutiliza um item e preserva contextos de origens diferentes. A exclusão seletiva só conclui após registrar um marcador no ledger externo.
 
 ## Verificações
 

@@ -6,14 +6,42 @@ import type { Actor } from "@/modules/auth/authorization";
 const admin: Actor = { id: randomUUID(), role: "catalog_admin", emailVerified: true };
 const learner: Actor = { ...admin, role: "learner" };
 const created: string[] = [];
+const contentUser = randomUUID();
 let pool: typeof import("@/db/client").pool;
 
 beforeAll(async () => {
   if (await access(".env.local").then(() => true, () => false)) process.loadEnvFile(".env.local");
   ({ pool } = await import("@/db/client"));
+  await pool.query("INSERT INTO auth_user(id,name,email) VALUES($1,'Conteúdo',$2)", [contentUser, `${contentUser}@example.test`]);
 });
 afterAll(async () => {
   if (pool && created.length) await pool.query("DELETE FROM material WHERE id = ANY($1)", [created]);
+  if (pool) await pool.query("DELETE FROM auth_user WHERE id=$1", [contentUser]);
+});
+
+describe("personal content isolation", () => {
+  it("normalizes NFKC, spaces and English case before unique insertion under concurrency", async () => {
+    const { normalizeExpression, saveItem } = await import("@/modules/content/learner-content");
+    expect(normalizeExpression("  ＨＥＬＬＯ   World  ")).toBe("hello world");
+    const results = await Promise.all([
+      saveItem(contentUser, { kind: "word", expression: " ＨＥＬＬＯ   World ", meaning: "olá" }, randomUUID()),
+      saveItem(contentUser, { kind: "word", expression: "hello world", meaning: "diferente" }, randomUUID()),
+    ]);
+    expect(new Set(results.map((entry) => entry.item.id)).size).toBe(1);
+  });
+
+  it("rejects unauthenticated catalog access and hides another account's item", async () => {
+    const { GET } = await import("@/app/api/v1/materials/route");
+    expect((await GET(new Request("http://localhost:3000/api/v1/materials"))).status).toBe(401);
+    const { getItem, getLearnerMaterial, listItems, listLearnerMaterials, materialRegistrationInput, registerMaterial } = await import("@/modules/content/learner-content");
+    const rows = await pool.query<{ id: string }>("SELECT id FROM study_item WHERE user_id=$1 LIMIT 1", [contentUser]);
+    if (rows.rows[0]) await expect(getItem(randomUUID(), rows.rows[0].id)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    const own = await registerMaterial(contentUser, { externalUrl: "https://example.com/private", externalTitle: "Private", status: "planned" }, randomUUID());
+    await expect(getLearnerMaterial(randomUUID(), own.material.id)).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect((await listLearnerMaterials(randomUUID(), { limit: 20 })).items).toHaveLength(0);
+    expect((await listItems(randomUUID(), { limit: 20 })).items).toHaveLength(0);
+    expect(materialRegistrationInput.safeParse({ externalUrl: "http://127.0.0.1/private", externalTitle: "Unsafe", status: "planned" }).success).toBe(false);
+  });
 });
 
 describe("catalog rights and publication", () => {
@@ -29,7 +57,8 @@ describe("catalog rights and publication", () => {
   });
 
   it("publishes metadata and link without storing an external work", async () => {
-    const { publishMaterial } = await import("@/modules/content/catalog-publication");
+    const { publishMaterial, validateMaterialPublication } = await import("@/modules/content/catalog-publication");
+    expect(() => validateMaterialPublication({ kind: "short_text", title: "No text", description: "Metadata", estimatedMinutes: 5, level: "beginner", topics: [], sourceName: "Teste", accessConditions: "At origin", license: "Link only", supportsShadowing: false })).toThrow();
     const published = await publishMaterial(admin, { kind: "external", title: "Link de teste", description: "Metadados", url: "https://example.com/audio", estimatedMinutes: 8, level: "beginner", topics: ["music"], sourceName: "Exemplo", sourceUrl: "https://example.com", accessConditions: "Abrir no site de origem", license: "Link only", supportsShadowing: false });
     created.push(published.id);
     expect(published).not.toHaveProperty("body");

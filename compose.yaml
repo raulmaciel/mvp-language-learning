@@ -20,5 +20,11 @@ services:
     ports:
       - "127.0.0.1:1025:1025"
       - "127.0.0.1:8025:8025"
+  ledger:
+    image: motoserver/moto:5.2.4@sha256:120b1589c6df7e35d2092935f6ff724486bb2c4189d0e36ce795baba1400ffd2
+    environment:
+      MOTO_PORT: 4566
+    ports:
+      - "127.0.0.1:4566:4566"
 volumes:
   pgdata:

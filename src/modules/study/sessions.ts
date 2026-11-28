@@ -4,6 +4,7 @@ import { and, desc, eq, lt, or } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db/client";
 import { studySession } from "@/db/schema/study";
+import { material } from "@/db/schema/content";
 import { getWindow } from "@/modules/profile/service";
 import { deletionLedger } from "@/modules/privacy/deletion-ledger";
 import { PublicError } from "@/shared/http";
@@ -39,7 +40,12 @@ function toSession(row: typeof studySession.$inferSelect) {
 }
 
 export async function startSession(userId: string, input: StartSessionInput) {
-  if (input.materialId) throw new PublicError("MATERIAL_NOT_AVAILABLE", 400);
+  if (input.materialId) {
+    const [selected] = await db.select({ kind: material.kind, estimatedMinutes: material.estimatedMinutes }).from(material).where(and(eq(material.id, input.materialId), eq(material.available, true))).limit(1);
+    if (!selected) throw new PublicError("MATERIAL_NOT_AVAILABLE", 404);
+    const compatible = selected.kind === "short_text" ? input.skill === "reading" : selected.kind === "external" ? input.skill === "reading" || input.skill === "listening" : input.skill === "listening";
+    if (!compatible || input.estimatedMinutes > selected.estimatedMinutes) throw new PublicError("INVALID_INPUT", 400);
+  }
   if (input.windowId) {
     const window = await getWindow(userId, input.windowId);
     if (input.estimatedMinutes > window.durationMinutes) throw new PublicError("INVALID_INPUT", 400);
@@ -47,7 +53,7 @@ export async function startSession(userId: string, input: StartSessionInput) {
     if (!required) throw new PublicError("INVALID_INPUT", 400);
   }
   const [row] = await db.insert(studySession).values({
-    id: randomUUID(), userId, availabilityWindowId: input.windowId ?? null, activityKind: input.activityKind,
+    id: randomUUID(), userId, availabilityWindowId: input.windowId ?? null, materialId: input.materialId ?? null, activityKind: input.activityKind,
     skill: input.skill, estimatedMinutes: input.estimatedMinutes,
   }).returning();
   return toSession(row);

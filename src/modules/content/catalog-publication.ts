@@ -36,6 +36,7 @@ export function validateMaterialPublication(input: unknown): MaterialPublication
   if (!parsed.success) throw new PublicError("INVALID_INPUT", 400);
   const value = parsed.data;
   if ((value.body || value.transcript || value.supportsShadowing) && (!value.rightsEvidenceRef || !value.rightsReviewedAt)) throw new PublicError("RIGHTS_REQUIRED", 400);
+  if (!value.body && !value.url) throw new PublicError("INVALID_INPUT", 400);
   if (value.kind === "external" && (!value.url || value.body || value.transcript)) throw new PublicError("INVALID_INPUT", 400);
   if ((value.kind === "audio" || value.kind === "video") && !value.url) throw new PublicError("INVALID_INPUT", 400);
   if (value.supportsShadowing && !value.url) throw new PublicError("INVALID_INPUT", 400);

@@ -14,13 +14,15 @@ export interface LedgerStore {
 export class S3LedgerStore implements LedgerStore {
   private readonly client: S3Client;
   private readonly bucket: string;
+  private readonly localEndpoint: boolean;
   constructor(config: ServerConfig) {
     if (config.DELETION_LEDGER_MODE !== "s3" || !config.DELETION_LEDGER_BUCKET || !config.DELETION_LEDGER_REGION) throw new Error("External deletion ledger unavailable");
     this.bucket = config.DELETION_LEDGER_BUCKET;
-    this.client = new S3Client({ region: config.DELETION_LEDGER_REGION, endpoint: config.DELETION_LEDGER_ENDPOINT });
+    this.localEndpoint = Boolean(config.DELETION_LEDGER_ENDPOINT?.startsWith("http://"));
+    this.client = new S3Client({ region: config.DELETION_LEDGER_REGION, endpoint: config.DELETION_LEDGER_ENDPOINT, forcePathStyle: Boolean(config.DELETION_LEDGER_ENDPOINT) });
   }
   async put(key: string, body: string): Promise<void> {
-    await this.client.send(new PutObjectCommand({ Bucket: this.bucket, Key: key, Body: body, ContentType: "application/json", ServerSideEncryption: "AES256", IfNoneMatch: "*" })).catch((error: unknown) => {
+    await this.client.send(new PutObjectCommand({ Bucket: this.bucket, Key: key, Body: body, ContentType: "application/json", ...(!this.localEndpoint ? { ServerSideEncryption: "AES256" as const } : {}), IfNoneMatch: "*" })).catch((error: unknown) => {
       if ((error as { $metadata?: { httpStatusCode?: number } }).$metadata?.httpStatusCode !== 412) throw error;
     });
   }
