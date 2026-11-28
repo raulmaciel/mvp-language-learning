@@ -6,7 +6,7 @@ vi.mock("@/modules/auth/authorization", () => ({
   requireSession: async () => ({ id: state.userId, role: "learner", emailVerified: true }),
   requireRecentPassword: async (_headers: Headers, password: string) => { if (password !== "correct") throw new (await import("@/shared/http")).PublicError("REAUTH_REQUIRED", 403); },
 }));
-vi.mock("@/modules/privacy/deletion-ledger", () => ({ deletionLedger: () => ({
+vi.mock("@/modules/privacy/deletion-ledger", async (importOriginal) => ({ ...await importOriginal<typeof import("@/modules/privacy/deletion-ledger")>(), deletionLedger: () => ({
   record: async (_scope: string, id: string) => { if (state.failLedger) throw new Error("ledger unavailable"); const { pool } = await import("@/db/client"); const row = await pool.query("SELECT id FROM auth_user WHERE id=$1", [id]); expect(row.rowCount).toBe(1); state.writes.push(id); return `marker/${id}`; },
   complete: async (key: string) => { state.completions.push(key); },
 }) }));
@@ -73,5 +73,55 @@ describe("privacy lifecycle", () => {
     }
     expect((await pool.query("SELECT COUNT(*)::int AS n FROM auth_verification WHERE identifier=$1", [`${first}@example.test`])).rows[0].n).toBe(0);
     expect((await pool.query("SELECT COUNT(*)::int AS n FROM study_item WHERE user_id=$1", [second])).rows[0].n).toBe(1);
+  });
+
+  it("reapplies even completed markers after an older backup restores account and selective data", async () => {
+    const { DeletionLedger } = await import("@/modules/privacy/deletion-ledger");
+    const { replayDeletionMarkers } = await import("@/modules/privacy/retention");
+    const objects = new Map<string, string>();
+    const ledger = new DeletionLedger({
+      put: async (key, body) => { if (!objects.has(key)) objects.set(key, body); },
+      list: async (prefix) => [...objects.keys()].filter((key) => key.startsWith(prefix)),
+      get: async (key) => objects.get(key)!,
+    }, "k".repeat(32));
+    const resourceOwner = randomUUID(), accountOwner = randomUUID();
+    const sessionId = randomUUID(), materialId = randomUUID(), itemId = randomUUID(), writingId = randomUUID();
+    try {
+      await pool.query("INSERT INTO auth_user(id,name,email) VALUES($1,'Restore',$2),($3,'Account restore',$4)", [resourceOwner, `${resourceOwner}@example.test`, accountOwner, `${accountOwner}@example.test`]);
+      await pool.query("INSERT INTO study_session(id,user_id,activity_kind,skill,estimated_minutes) VALUES($1,$2,'reading','reading',5)", [sessionId, resourceOwner]);
+      await pool.query("INSERT INTO learner_material(id,user_id,external_url,external_title) VALUES($1,$2,'https://example.test','Restore')", [materialId, resourceOwner]);
+      await pool.query("INSERT INTO study_item(id,user_id,kind,expression,normalized_expression,meaning) VALUES($1,$2,'word','restore','restore','restore')", [itemId, resourceOwner]);
+      await pool.query("INSERT INTO writing_document(id,user_id,create_idempotency_key,create_hash) VALUES($1,$2,'restore','hash')", [writingId, resourceOwner]);
+      for (const [scope, owner, id] of [["session", resourceOwner, sessionId], ["material", resourceOwner, materialId], ["item", resourceOwner, itemId], ["writing", resourceOwner, writingId], ["account", accountOwner, undefined]] as const) {
+        const key = await ledger.record(scope, owner, id);
+        await ledger.complete(key);
+      }
+      expect(await ledger.pending()).toHaveLength(0);
+      const result = await replayDeletionMarkers(ledger);
+      expect(result).toEqual({ markers: 5, accounts: 1, resourcesRemoved: 4 });
+      for (const [table, id] of [["study_session", sessionId], ["learner_material", materialId], ["study_item", itemId], ["writing_document", writingId]] as const) {
+        expect((await pool.query(`SELECT id FROM ${table} WHERE id=$1`, [id])).rowCount).toBe(0);
+      }
+      expect((await pool.query("SELECT id FROM auth_user WHERE id=$1", [accountOwner])).rowCount).toBe(0);
+      expect((await pool.query("SELECT id FROM auth_user WHERE id=$1", [resourceOwner])).rowCount).toBe(1);
+    } finally { await pool.query("DELETE FROM auth_user WHERE id = ANY($1)", [[resourceOwner, accountOwner]]); }
+  });
+
+  it("purges expired metadata while retaining current records", async () => {
+    const { purgeExpiredMetadata } = await import("@/modules/privacy/retention");
+    const owner = randomUUID(), expired = randomUUID(), current = randomUUID();
+    const now = new Date("2026-11-27T20:00:00Z");
+    try {
+      await pool.query("INSERT INTO auth_user(id,name,email) VALUES($1,'Retention',$2)", [owner, `${owner}@example.test`]);
+      await pool.query("INSERT INTO privacy_grant(token_hash,user_id,scope,expires_at) VALUES($1,$2,'export',$3),($4,$2,'export',$5)", [expired, owner, new Date(now.getTime() - 1_000), current, new Date(now.getTime() + 60_000)]);
+      await pool.query("INSERT INTO ai_request_audit(id,user_id,idempotency_key,request_hash,purpose,provider_code,model_code,status,estimated_cost_micro_usd,created_at) VALUES($1,$2,'old','hash','explanation','test','test','completed',1,$3),($4,$2,'new','hash','explanation','test','test','completed',1,$5)", [expired, owner, new Date(now.getTime() - 31 * 86_400_000), current, now]);
+      await pool.query("INSERT INTO ai_request_result(audit_id,response_json,expires_at) VALUES($1,'{}',$2),($3,'{}',$4)", [expired, new Date(now.getTime() - 1_000), current, new Date(now.getTime() + 60_000)]);
+      const removed = await purgeExpiredMetadata(now);
+      expect(removed.grants).toBeGreaterThanOrEqual(1);
+      expect(removed.audits).toBeGreaterThanOrEqual(1);
+      expect((await pool.query("SELECT token_hash FROM privacy_grant WHERE user_id=$1", [owner])).rows).toEqual([{ token_hash: current }]);
+      expect((await pool.query("SELECT id FROM ai_request_audit WHERE user_id=$1", [owner])).rows).toEqual([{ id: current }]);
+      expect((await pool.query("SELECT audit_id FROM ai_request_result WHERE audit_id=$1", [current])).rowCount).toBe(1);
+    } finally { await pool.query("DELETE FROM auth_user WHERE id=$1", [owner]); }
   });
 });
