@@ -19,6 +19,7 @@
     "db:migrate": "tsx scripts/migrate.ts",
     "ledger:prepare": "tsx scripts/prepare-ledger.ts",
     "privacy:purge": "node --conditions=react-server --import tsx scripts/purge-expired-metadata.ts",
+    "privacy:restore-drill": "node --conditions=react-server --import tsx scripts/verify-restore-drill.ts",
     "perf:local": "node --conditions=react-server --import tsx scripts/measure-performance.ts"
   },
   "dependencies": {
