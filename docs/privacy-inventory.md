@@ -18,3 +18,15 @@ Estado em 27/11/2026: **sem aprovação jurídica ou operacional para dados reai
 | Backups, logs e métricas | Recuperação, segurança e diagnóstico | Segurança e obrigação aplicável a avaliar | Operação restrita | Janela do provedor e prazo curto de logs a definir; replay obrigatório após restauração | Hospedagem, backup e observabilidade a contratar |
 
 O app exporta os dados de conta e estudo em JSON após reautenticação e exclui dados ativos com marcador externo. Credenciais, tokens e segredos ficam fora da exportação. Dados agregados globais de custo de IA (`ai_usage_monthly`) não identificam uma conta. A política de backup, retenção de marcadores, transferência internacional, acesso dos operadores e texto do aviso ao usuário ainda precisam de decisão documentada.
+
+## Decisões exigidas antes de coletar dados reais
+
+| Decisão | Responsável | Evidência de aprovação | Estado |
+|---|---|---|---|
+| Base legal por finalidade e aviso ao titular ([rascunho](privacy-notice-draft.md)) | Jurídico/controlador | Parecer ou revisão versionada, nome e data | Pendente |
+| Prazo de IA, logs, limites de abuso e backup | Jurídico + operação | Política aprovada com datas e execução de expurgo | Pendente |
+| Retenção do marcador externo além de todos os backups restauráveis | Jurídico + operação | Janela de backup, margem, teste de replay | Pendente |
+| Banco, email, S3, observabilidade e provedor de IA | Operação + jurídico | Contratos, região, acesso e transferência revisados | Pendente |
+| Canal de direitos e identidade do controlador | Controlador | Dados completos no aviso publicado | Pendente |
+
+Enquanto essas decisões estiverem pendentes, os valores de retenção implementados são apenas parâmetros de desenvolvimento e o ambiente não deve receber dados reais.
