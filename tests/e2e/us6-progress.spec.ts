@@ -29,6 +29,8 @@ test("painel móvel permite ajustar janela e metas e mostra sessões sem puniç�
     await page.getByLabel("Sessões por semana").fill("3");
     await page.getByRole("button", { name: "Salvar metas" }).click();
     await expect(page.getByRole("status")).toContainText("Metas atualizadas");
+    await expect(page.getByLabel("Minutos por semana")).toHaveValue("90");
+    await expect(page.getByLabel("Sessões por semana")).toHaveValue("3");
     await page.getByRole("link", { name: "Estudar" }).click();
     await page.getByRole("button", { name: "Sugerir atividade" }).click();
     await page.getByRole("button", { name: "Começar escrita" }).first().click();

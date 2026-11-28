@@ -1,7 +1,9 @@
 name: CI
 on:
   push:
+    branches: [main, dev]
   pull_request:
+    branches: [main, dev]
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -42,6 +44,8 @@ jobs:
       AWS_SECRET_ACCESS_KEY: test
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '24'

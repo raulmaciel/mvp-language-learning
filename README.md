@@ -1,6 +1,10 @@
 # Aprendizado autodidata de idiomas
 
-MVP em Next.js, TypeScript e PostgreSQL. A primeira jornada permite criar um perfil, registrar janelas de tempo e começar uma sessão curta de escrita em inglês, com interrupção e retomada no mesmo registro.
+MVP em Next.js, TypeScript e PostgreSQL. As jornadas de perfil, estudo, conteúdo, revisão, prática, ajuda opcional de IA e progresso estão implementadas na branch da feature. A liberação para dados reais depende dos gates descritos em `specs/001-aprendizado-autodidata-idiomas/security.md`.
+
+## Fluxo Git
+
+`main` guarda a base estável do novo MVP; `dev` reúne etapas implementadas e testadas. Cada mudança continua em uma branch de feature, com commits pequenos e testes pertinentes. Abra PR da feature para `dev` após revisão e, quando os gates de liberação estiverem completos, PR de `dev` para `main`. O histórico anterior, independente deste MVP, foi preservado em `archive/pre-mvp-root`.
 
 ## Ambiente local
 
@@ -14,7 +18,7 @@ Abra `http://localhost:3000`, crie uma conta e confirme o email no Mailpit. Entr
 
 O teste E2E usa Chrome instalado localmente; no CI usa Chromium do Playwright. Execute `npm run test:e2e` com banco e Mailpit ativos.
 
-O catálogo curado usa `/api/v1/materials` e `/api/v1/lexicon` para consultas autenticadas com filtros e paginação. Publicação é feita apenas pelo serviço de domínio para `catalog_admin`, após validação de fonte, acesso e direitos de reprodução. `src/db/seeds/catalog-fixtures.ts` gera conteúdo fictício para testes de cobertura; não publica obras reais.
+O catálogo curado usa `/api/v1/materials` e `/api/v1/lexicon` para consultas autenticadas com filtros e paginação. Publicação é feita apenas pelo serviço de domínio para `catalog_admin`, após validação de fonte, acesso e direitos de reprodução. `src/db/seeds/catalog-fixtures.ts` gera conteúdo fictício para testes de cobertura; não publica obras reais. Os [32 slots candidatos e suas pendências de direitos](docs/catalog-rights.md) aguardam revisão individual e aprovação de publicação, assim como as 160 entradas lexicais reais.
 
 O serviço `ledger` do Compose usa Moto, um emulador S3 efêmero apenas para testes locais; seus marcadores não sobrevivem à recriação do contêiner. Para produção, configure um bucket S3 privado e persistente separado do backup do banco, com criptografia e permissão restrita de leitura, listagem e escrita. Nunca use o bucket de dados restaurado com o PostgreSQL.
 
@@ -30,6 +34,12 @@ A **Ajuda opcional da IA** começa desativada (`AI_MODE=disabled`). Para habilit
 
 Em **Progresso**, o painel soma o tempo efetivo das sessões uma vez por registro, separa habilidades e apresenta totais por dia e semana no fuso do perfil. Mostra atividades concluídas, itens em estudo, revisões pendentes e histórico de sessões. Metas semanais podem ser ajustadas sem alterar o histórico; em **Perfil**, também é possível atualizar a duração de uma janela existente.
 
+Em **Privacidade**, confirme a senha para baixar um JSON dos dados pessoais ou excluir a conta. A prova de senha gera um token de uso único válido por cinco minutos e restrito à ação escolhida. A exportação não inclui senha, tokens de sessão nem tokens de verificação. A exclusão só é concluída depois de registrar o marcador no ledger externo, remover os dados ativos e confirmar o marcador. A restauração de backup anterior a exclusões ainda requer o replay operacional antes de liberar o serviço.
+
+Em telas pequenas, a navegação pode ser percorrida horizontalmente. O primeiro foco do teclado oferece um atalho para o conteúdo. Materiais de áudio curados exibem transcrição quando disponível; as práticas continuam mostrando uma mensagem de erro acessível se o registro falhar.
+
+Para verificar uma restauração, mantenha o ambiente restaurado isolado da aplicação e da rede pública, aplique as migrações no banco restaurado, defina `RESTORE_DATABASE_URL` pela gestão de segredos e execute `./scripts/restore-verification.ps1 -RestoreId <identificador-do-backup> -ExpectedMarkers <contagem-independente> -IsolationConfirmed`. O destino deve ser diferente do banco ativo e não pode ter outras conexões. O comando compara a contagem antes de alterar dados, relê todos os marcadores externos, inclusive os já concluídos, reaplica exclusões e retorna erro se o ledger falhar. Só reabra o serviço depois de registrar o resultado, conferir as contagens e aprovar a verificação operacional. Não execute o replay contra o banco ativo. `npm run privacy:restore-drill` repete localmente o ensaio com dois bancos temporários, backup sintético e bucket separado no Moto; não substitui a restauração de um backup operacional. `npm run privacy:purge` remove concessões e sessões expiradas, verificações vencidas, respostas e auditorias de IA antigas e limites de abuso fora da janela; agende-o em produção somente após aprovação dos prazos de retenção propostos.
+
 ## Verificações
 
 ```powershell
@@ -43,3 +53,11 @@ npm run build
 ```
 
 O roteiro completo das jornadas e gates de liberação está em [quickstart.md](specs/001-aprendizado-autodidata-idiomas/quickstart.md). Migrações são arquivos SQL versionados em `src/db/migrations/`; `db:migrate` aplica apenas arquivos novos e rejeita alterações em arquivos já aplicados. Nunca execute `drizzle-kit push` em produção.
+
+`npm run perf:local` repete um ensaio de 50 sessões temporárias e apaga as contas de teste ao final. Resultados e limites da medição estão em [performance.md](docs/validation/performance.md).
+
+## Operação, rollback e liberação
+
+Em cada implantação, aplique migrações novas com a credencial de migração e registre o commit publicado. O papel da aplicação não executa DDL. Para reverter código, recoloque o commit anterior da aplicação; as migrações não têm `down` automático. Para reverter dados, restaure um backup em ambiente isolado, reaplique todos os marcadores do ledger e valide o resultado antes de expor o serviço. Uma restauração diretamente no banco ativo pode reintroduzir dados excluídos.
+
+A liberação permanece bloqueada: faltam revisão jurídica do inventário e retenção, catálogo real licenciado, custo e alertas reais de IA, restauração isolada de um backup operacional e pesquisa moderada. O ensaio de restauração com dados sintéticos passou; resultados e limites constam em [release-evidence.md](docs/validation/release-evidence.md). O catálogo local usa apenas fixtures fictícias, a IA real está desligada e a carga medida foi no servidor de desenvolvimento.

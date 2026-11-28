@@ -1,10 +1,10 @@
 # Guia de validação do MVP
 
-**Estado:** roteiro para a fase de implementação. O repositório ainda não contém aplicação,
-scripts npm, banco local ou pipeline; os comandos abaixo são contratos planejados, não foram
-executados nesta fase.
+**Estado em 28/11/2026:** aplicação, scripts npm, banco local e pipeline implementados. Os comandos
+técnicos foram executados no ambiente local conforme [evidências de liberação](../../docs/validation/release-evidence.md).
+Os cenários com participantes, catálogo real, IA faturada e backup operacional ainda aguardam execução.
 
-## Pré-requisitos previstos
+## Pré-requisitos
 
 - Node.js 24 LTS, npm, PostgreSQL local isolado ou serviço de teste e navegador moderno.
 - Email de teste ou capturador local; provedor de IA e adaptador de registro externo de exclusões
@@ -14,14 +14,15 @@ executados nesta fase.
   2 trechos autorizados para shadowing, 30 palavras com frequência documentada e 10 chunks com
   função e exemplo. Registrar fonte, condições de acesso e direitos de cada registro publicável.
 
-## Inicialização local prevista
+## Inicialização local
 
-Após `$speckit-implement` criar os arquivos, o fluxo esperado será:
+Para iniciar o ambiente:
 
 ```powershell
 npm ci
-docker compose up -d db
+docker compose up -d db mail ledger
 npm run db:migrate
+npm run ledger:prepare
 npm run dev
 ```
 
@@ -30,7 +31,7 @@ rodar sem provedor de IA, configurar o modo de indisponibilidade explícita; o n
 deve continuar funcional. Ver [contrato da API](contracts/openapi.yaml) e
 [modelo de dados](data-model.md) para preparar dados de teste.
 
-## Verificações automatizadas previstas
+## Verificações automatizadas
 
 ```powershell
 npm run typecheck
@@ -39,6 +40,7 @@ npm run test:unit
 npm run test:integration
 npm run test:security
 npm run test:e2e
+npm run privacy:restore-drill
 ```
 
 O pipeline acrescenta varredura de segredos, dependências, migrações e build. Um comando

@@ -31,6 +31,37 @@ describe("study suggestions", () => {
     }
   });
 
+  it("respects time, level and each declared capability across the acceptance matrix", () => {
+    const levels = ["beginner", "elementary", "intermediate", "advanced"];
+    let evaluated = 0;
+    for (const level of levels) for (const durationMinutes of [5, 10, 20]) for (let mask = 0; mask < 16; mask++) {
+      const capabilities = {
+        canRead: Boolean(mask & 1), canListen: Boolean(mask & 2),
+        canSpeak: Boolean(mask & 4), canWrite: Boolean(mask & 8),
+      };
+      const suggestions = suggestActivities({
+        profile: { level, interests: ["music"] }, durationMinutes, capabilities, dueReviewCount: 1,
+        materials: [
+          { id: "text", kind: "short_text", level, topics: ["music"], estimatedMinutes: durationMinutes },
+          { id: "audio", kind: "audio", level, topics: ["music"], estimatedMinutes: durationMinutes },
+          { id: "too-long", kind: "short_text", level, topics: [], estimatedMinutes: durationMinutes + 1 },
+          { id: "wrong-level", kind: "short_text", level: "outside", topics: [], estimatedMinutes: 5 },
+        ],
+      });
+      for (const suggestion of suggestions) {
+        evaluated++;
+        expect(suggestion.estimatedMinutes).toBeGreaterThan(0);
+        expect(suggestion.estimatedMinutes).toBeLessThanOrEqual(durationMinutes);
+        expect(suggestion.materialId).not.toBe("too-long");
+        expect(suggestion.materialId).not.toBe("wrong-level");
+        if (suggestion.skill === "reading") expect(capabilities.canRead).toBe(true);
+        if (suggestion.skill === "listening") expect(capabilities.canListen).toBe(true);
+        if (suggestion.skill === "writing") expect(capabilities.canWrite).toBe(true);
+      }
+    }
+    expect(evaluated).toBeGreaterThan(100);
+  });
+
   it("prioritizes due review, matching interests and variety deterministically", () => {
     const input = { profile, durationMinutes: 20, capabilities: silent, materials: [
       { id: "other", kind: "short_text" as const, level: "beginner", topics: ["cinema"], estimatedMinutes: 10 },

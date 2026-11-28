@@ -29,4 +29,32 @@ describe("US6 progress contracts", () => {
     expect(await (await goals.GET(new Request(url("/goals")))).json()).toMatchObject({ targetMinutesWeek: 0, targetSessionsWeek: 0 });
     expect((await (await progress.GET(new Request(url("/progress?from=2026-11-27&to=2026-11-27")))).json()).totalSeconds).toBe(900);
   });
+  it("matches corrected and interrupted history across the profile's day boundary", async () => {
+    state.userId = first;
+    const progress = await import("@/app/api/v1/me/progress/route");
+    const sessions = await import("@/app/api/v1/me/sessions/route");
+    const single = await import("@/app/api/v1/me/sessions/[sessionId]/route");
+    const existing = await pool.query<{ id: string }>(
+      "SELECT id FROM study_session WHERE user_id=$1 AND state='completed' ORDER BY started_at LIMIT 1", [first]);
+    const id = existing.rows[0].id;
+    const corrected = await single.PATCH(new Request(url(`/sessions/${id}`), {
+      method: "PATCH", headers: { origin: "http://localhost:3000", "content-type": "application/json" },
+      body: JSON.stringify({ state: "completed", actualSeconds: 180 }),
+    }), { params: Promise.resolve({ sessionId: id }) });
+    expect(corrected.status).toBe(200);
+    await pool.query(`INSERT INTO study_session(id,user_id,activity_kind,skill,estimated_minutes,actual_seconds,state,started_at,ended_at)
+      VALUES($1,$2,'writing','writing',5,45,'completed','2026-11-28T02:00:00Z','2026-11-28T02:01:00Z')`, [randomUUID(), first]);
+    const summary = await progress.GET(new Request(url("/progress?from=2026-11-27&to=2026-11-27")));
+    expect(summary.status).toBe(200);
+    expect(await summary.json()).toMatchObject({
+      totalSeconds: 285, secondsBySkill: { reading: 180, listening: 60, speaking: 0, writing: 45 },
+      completedActivities: 2, daily: [{ date: "2026-11-27", seconds: 285 }],
+    });
+    const history = await sessions.GET(new Request(url("/sessions?limit=20")));
+    expect(history.status).toBe(200);
+    const rows = (await history.json()).items as Array<{ actualSeconds: number; state: string }>;
+    expect(rows.reduce((total, row) => total + row.actualSeconds, 0)).toBe(285);
+    expect(rows.filter((row) => row.state === "completed")).toHaveLength(2);
+    expect(rows.filter((row) => row.state === "interrupted")).toHaveLength(1);
+  });
 });

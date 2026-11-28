@@ -199,16 +199,16 @@
 
 **Purpose**: Fechar o ciclo completo, comprovar conformidade e preparar liberação sem assumir aprovações externas.
 
-- [ ] T070 Implementar exportação JSON completa após reautenticação e exclusão de conta com marcador externo em `src/modules/privacy/account-deletion.ts`, `src/modules/privacy/export.ts`, `src/app/api/v1/me/account/route.ts`, `src/app/api/v1/me/privacy/export/route.ts` e `src/app/(app)/settings/privacy/page.tsx`; não incluir segredos, usar resposta sem cache e apagar todos os dados ativos.
+- [X] T070 Implementar exportação JSON completa após reautenticação e exclusão de conta com marcador externo em `src/modules/privacy/account-deletion.ts`, `src/modules/privacy/export.ts`, `src/app/api/v1/me/account/route.ts`, `src/app/api/v1/me/privacy/export/route.ts` e `src/app/(app)/settings/privacy/page.tsx`; não incluir segredos, usar resposta sem cache e apagar todos os dados ativos.
 - [ ] T071 Implementar expiração de metadados e reaplicação dos marcadores externos de exclusões de conta e recursos após restauração em `src/modules/privacy/retention.ts` e `scripts/restore-verification.ps1`; depende de T070, segue prazos aprovados e bloqueia reabertura até concluir replay.
-- [ ] T072 Escrever testes de exportação, exclusão de conta/recurso, retenção, restauração de backup anterior às exclusões, acesso cruzado e ausência de dados sensíveis em `tests/security/privacy-lifecycle.test.ts`.
-- [ ] T073 [P] Revisar navegação móvel, teclado, rótulos, contraste, alternativa ao áudio e estados de falha em `tests/e2e/accessibility.spec.ts` e `src/app/(app)/layout.tsx`.
-- [ ] T074 [P] Medir p95, memória e custo de banco, serviço web e registro externo de exclusões sob carga inicial do plano e registrar resultados e ajustes em `docs/validation/performance.md`.
+- [X] T072 Escrever testes de exportação, exclusão de conta/recurso, retenção, restauração de backup anterior às exclusões, acesso cruzado e ausência de dados sensíveis em `tests/security/privacy-lifecycle.test.ts`.
+- [X] T073 [P] Revisar navegação móvel, teclado, rótulos, contraste, alternativa ao áudio e estados de falha em `tests/e2e/accessibility.spec.ts` e `src/app/(app)/layout.tsx`.
+- [X] T074 [P] Medir p95, memória e custo de banco, serviço web e registro externo de exclusões sob carga inicial do plano e registrar resultados e ajustes em `docs/validation/performance.md`.
 - [ ] T075 Registrar inventário por categoria, incluindo marcadores externos de exclusão, com finalidade, base legal proposta, acesso, retenção, exclusão e fornecedor em `docs/privacy-inventory.md`; obter aprovação legal/operacional antes de coletar dados reais.
 - [ ] T076 Registrar fonte, condições de acesso, licença/evidência e revisão de cada material do catálogo mínimo em `docs/catalog-rights.md`; obter aprovação de publicação antes de servir obras reais.
 - [ ] T077 Medir custo real das duas funções de IA, confirmar teto individual/global e ativar alertas em `docs/validation/ai-cost.md`; obter aprovação operacional antes de abrir IA real.
 - [ ] T078 Executar roteiro `quickstart.md`, testes técnicos SC-002, SC-004 a SC-006, restauração anterior a exclusões de cada escopo e pesquisa moderada SC-001, SC-003 e SC-007; registrar amostra, resultados e falhas em `docs/validation/release-evidence.md`.
-- [ ] T079 Atualizar `README.md` com configuração final, comandos reais, operação, rollback e limitações verificadas; bloquear liberação enquanto faltar gate de `security.md` ou evidência de CI em `docs/validation/release-evidence.md`.
+- [X] T079 Atualizar `README.md` com configuração final, comandos reais, operação, rollback e limitações verificadas; bloquear liberação enquanto faltar gate de `security.md` ou evidência de CI em `docs/validation/release-evidence.md`.
 
 **Checkpoint**: Liberação somente após evidências técnicas e aprovações de privacidade, catálogo e custo; nenhum checkbox representa aprovação presumida.
 

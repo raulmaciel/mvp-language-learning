@@ -48,6 +48,9 @@ export class DeletionLedger {
     if (hmacKey.length < 32) throw new Error("Invalid deletion ledger key");
   }
   private hash(value: string): string { return createHmac("sha256", this.hmacKey).update(value).digest("hex"); }
+  matches(marker: DeletionMarker, accountId: string, resourceId?: string): boolean {
+    return marker.accountHash === this.hash(accountId) && (marker.scope === "account" ? !marker.resourceHash : !resourceId || marker.resourceHash === this.hash(resourceId));
+  }
   private key(scope: DeletionScope, accountId: string, resourceId?: string): string {
     return `deletions/pending/${scope}/${this.hash(accountId)}/${this.hash(resourceId ?? accountId)}.json`;
   }
@@ -65,7 +68,16 @@ export class DeletionLedger {
   async pending(): Promise<Array<{ key: string; marker: DeletionMarker }>> {
     const [all, completed] = await Promise.all([this.store.list("deletions/pending/"), this.store.list("deletions/complete/")]);
     const completedSet = new Set(completed.map((key) => key.replace("/complete/", "/pending/")));
-    return Promise.all(all.filter((key) => !completedSet.has(key)).map(async (key) => ({ key, marker: JSON.parse(await this.store.get(key)) as DeletionMarker })));
+    return Promise.all(all.filter((key) => !completedSet.has(key)).map((key) => this.readMarker(key)));
+  }
+  async allMarkers(): Promise<Array<{ key: string; marker: DeletionMarker }>> {
+    return Promise.all((await this.store.list("deletions/pending/")).map((key) => this.readMarker(key)));
+  }
+  private async readMarker(key: string): Promise<{ key: string; marker: DeletionMarker }> {
+    const marker = JSON.parse(await this.store.get(key)) as DeletionMarker;
+    const hash = /^[a-f0-9]{64}$/;
+    if (!["account", "session", "material", "item", "writing"].includes(marker.scope) || !hash.test(marker.accountHash) || (marker.scope !== "account" && !hash.test(marker.resourceHash ?? "")) || (marker.scope === "account" && marker.resourceHash) || !Number.isFinite(Date.parse(marker.recordedAt)) || key !== `deletions/pending/${marker.scope}/${marker.accountHash}/${marker.resourceHash ?? marker.accountHash}.json`) throw new Error("Invalid deletion marker");
+    return { key, marker };
   }
 }
 
