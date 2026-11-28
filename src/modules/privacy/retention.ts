@@ -29,9 +29,10 @@ export async function purgeExpiredMetadata(now = new Date()) {
 
 const resources = { session: studySession, material: learnerMaterial, item: studyItem, writing: writingDocument } as const;
 
-export async function replayDeletionMarkers(ledger: DeletionLedger = deletionLedger()) {
+export async function replayDeletionMarkers(ledger: DeletionLedger = deletionLedger(), expectedMarkers?: number) {
   // Reapply completed markers too: they may have been completed after the backup was taken.
   const markers = await ledger.allMarkers();
+  if (expectedMarkers !== undefined && markers.length !== expectedMarkers) throw new Error("Deletion marker count differs from independent inventory");
   const users = await db.select({ id: user.id }).from(user);
   let accounts = 0, resourcesRemoved = 0;
   for (const { key, marker } of markers) {

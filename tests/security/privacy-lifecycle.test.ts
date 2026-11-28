@@ -97,6 +97,8 @@ describe("privacy lifecycle", () => {
         await ledger.complete(key);
       }
       expect(await ledger.pending()).toHaveLength(0);
+      await expect(replayDeletionMarkers(ledger, 6)).rejects.toThrow("Deletion marker count differs");
+      expect((await pool.query("SELECT id FROM auth_user WHERE id=$1", [accountOwner])).rowCount).toBe(1);
       const result = await replayDeletionMarkers(ledger);
       expect(result).toEqual({ markers: 5, accounts: 1, resourcesRemoved: 4 });
       for (const [table, id] of [["study_session", sessionId], ["learner_material", materialId], ["study_item", itemId], ["writing_document", writingId]] as const) {
